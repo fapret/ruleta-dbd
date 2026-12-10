@@ -94,12 +94,26 @@ const SOURCES = {
   ],
 };
 const probe = [];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const statusCount = {};
 async function fetchImage(url) {
-  const r = await fetch(url, { headers: UA, redirect: 'follow' }).catch(() => null);
-  const type = r?.headers.get('content-type') || '';
-  probe.push({ url, status: r?.status ?? 0, type });
-  if (!r || !r.ok || !type.startsWith('image')) return null;
-  return Buffer.from(await r.arrayBuffer());
+  // La wiki limita la cantidad de pedidos: vamos despacio y reintentamos ante 429/503.
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const r = await fetch(url, { headers: UA, redirect: 'follow' }).catch(() => null);
+    const type = r?.headers.get('content-type') || '';
+    const st = r?.status ?? 0;
+    statusCount[st] = (statusCount[st] || 0) + 1;
+    probe.push({ url, status: st, type });
+    if (st === 429 || st === 503 || st === 0) {
+      const wait = Number(r?.headers.get('retry-after')) * 1000 || 2000 * 2 ** attempt;
+      await sleep(Math.min(wait, 60000));
+      continue;
+    }
+    if (!r.ok || !type.startsWith('image')) return null;
+    await sleep(250);
+    return Buffer.from(await r.arrayBuffer());
+  }
+  return null;
 }
 
 let nuevos = 0, faltan = 0;
@@ -121,8 +135,8 @@ for (const [kind, item] of all) {
   }
   item.icon = `icons/${file}`;
 }
-console.log(`iconos nuevos: ${nuevos}, sin ícono: ${faltan}`);
-await writeFile(`${RAW}/probe.json`, JSON.stringify(probe.slice(0, 40), null, 1));
+console.log(`iconos nuevos: ${nuevos}, sin ícono: ${faltan}`, statusCount);
+await writeFile(`${RAW}/probe.json`, JSON.stringify({ statusCount, first: probe.slice(0, 10), last: probe.slice(-30) }, null, 1));
 const apiIndex = await tryText('https://dbd.tricky.lol/api/');
 if (apiIndex.text) await writeFile(`${RAW}/api-index.html`, apiIndex.text);
 
