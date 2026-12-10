@@ -120,14 +120,25 @@ async function wikiImages(prefix) {
 }
 
 const imageIndex = new Map(); // nombre en minúsculas -> url
-for (const prefix of ['IconPerks', 'Iconperks', 'IconsPerks']) {
-  for (const i of await wikiImages(prefix)) imageIndex.set(i.name.toLowerCase(), i.url);
+const fuzzyIndex = new Map(); // nombre sin prefijo ni símbolos -> url
+const squash = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+for (const prefix of ['IconPerks', 'Iconperks', 'IconsPerks', 'Iconsperks']) {
+  for (const i of await wikiImages(prefix)) {
+    imageIndex.set(i.name.toLowerCase(), i.url);
+    fuzzyIndex.set(squash(i.name.replace(/^icons?perks_?/i, '').replace(/\.png$/i, '')), i.url);
+  }
 }
 
-async function resolveUrl(kind, img) {
+async function resolveUrl(kind, img, item) {
   const base = fileOf(img);
   const exact = imageIndex.get(`${base}.png`.toLowerCase());
   if (exact) return exact;
+  if (kind === 'perk') {
+    for (const k of [base.replace(/^iconperks_?/i, ''), item.name, item.id]) {
+      const u = fuzzyIndex.get(squash(k));
+      if (u) return u;
+    }
+  }
   if (kind === 'char') {
     // Los retratos tienen el código del personaje (S01_, K01_…) como prefijo.
     const code = base.split('_')[0];
@@ -160,7 +171,7 @@ for (const [kind, item] of all) {
   const dest = path.join(OUT, 'icons', file);
   if (!existsSync(dest)) {
     if (Date.now() > deadline) { faltan++; continue; }
-    const url = await resolveUrl(kind, item.image);
+    const url = await resolveUrl(kind, item.image, item);
     const buf = url ? await fetchImage(url) : null;
     if (!url) probe.push({ missing: kind, id: item.id, image: item.image });
     if (!buf) { faltan++; continue; }

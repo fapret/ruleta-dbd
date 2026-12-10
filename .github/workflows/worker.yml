@@ -10,7 +10,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Completar el ID de la base D1 (secret)
         run: sed -i "s/D1_DATABASE_ID/${{ secrets.D1_DATABASE_ID }}/" worker/wrangler.toml
       - name: Aplicar esquema de la base D1
