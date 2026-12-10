@@ -118,3 +118,4 @@ p.small { font-size: 12px; margin: 6px 0 12px; }
 .foot { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 0 90px; }
 label.check { flex-wrap: wrap; }
 label.check small { flex-basis: 100%; }
+.grid2 > label.check { align-self: start; padding-top: 6px; }
