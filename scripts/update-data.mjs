@@ -144,7 +144,7 @@ async function resolveUrl(kind, img, item) {
     const r = await politeFetch(`${WIKI_API}?${q}`);
     if (r && r.ok) {
       const pages = Object.values((await r.json()).query?.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
-      const hit = pages.find((pg) => /icons?perks?_/i.test(pg.title)) ;
+      const hit = pages.find((pg) => /icons?perks?[ _]/i.test(pg.title) && !/ (map|toolbox|vial|flashlight|key|medkit)\.png$/i.test(pg.title));
       probe.push({ search: item.name, results: pages.map((pg) => pg.title).slice(0, 5) });
       if (hit?.imageinfo?.[0]?.url) return hit.imageinfo[0].url;
     }
