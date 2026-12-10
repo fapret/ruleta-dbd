@@ -79,58 +79,90 @@ for (const [key, p] of toEntries(perksRaw)) {
   });
 }
 
-// Íconos: se prueban varias fuentes y se usa la primera que responda con una imagen.
+// Íconos: se buscan en la wiki de DBD (wiki.gg) con la API de MediaWiki.
 const fileOf = (img) => img.split('/').pop().replace(/\.png$/i, '');
-const ucfirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const WIKI = 'https://deadbydaylight.wiki.gg/wiki/Special:FilePath/';
-const SOURCES = {
-  perk: [
-    (img) => `https://dbd.tricky.lol/dbdassets/perks/${fileOf(img)}.png`,
-    (img) => `${WIKI}${ucfirst(fileOf(img))}.png`,
-  ],
-  char: [
-    (img) => `https://dbd.tricky.lol/dbdassets/charportraits/${fileOf(img)}.png`,
-    (img) => `${WIKI}${ucfirst(fileOf(img))}.png`,
-  ],
-};
+const WIKI_API = 'https://deadbydaylight.wiki.gg/api.php';
 const probe = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const statusCount = {};
-async function fetchImage(url) {
+
+async function politeFetch(url) {
   // La wiki limita la cantidad de pedidos: vamos despacio y reintentamos ante 429/503.
   for (let attempt = 0; attempt < 6; attempt++) {
     const r = await fetch(url, { headers: UA, redirect: 'follow' }).catch(() => null);
-    const type = r?.headers.get('content-type') || '';
     const st = r?.status ?? 0;
     statusCount[st] = (statusCount[st] || 0) + 1;
-    probe.push({ url, status: st, type });
     if (st === 429 || st === 503 || st === 0) {
-      const wait = Number(r?.headers.get('retry-after')) * 1000 || 2000 * 2 ** attempt;
+      const wait = Number(r?.headers.get('retry-after')) * 1000 || 3000 * 2 ** attempt;
       await sleep(Math.min(wait, 60000));
       continue;
     }
-    if (!r.ok || !type.startsWith('image')) return null;
-    await sleep(250);
-    return Buffer.from(await r.arrayBuffer());
+    await sleep(400);
+    return r;
   }
   return null;
+}
+
+async function wikiImages(prefix) {
+  const out = [];
+  let cont = null;
+  do {
+    const q = new URLSearchParams({ action: 'query', list: 'allimages', aiprefix: prefix, ailimit: '500', aiprop: 'url', format: 'json' });
+    if (cont) q.set('aicontinue', cont);
+    const r = await politeFetch(`${WIKI_API}?${q}`);
+    if (!r || !r.ok) { probe.push({ prefix, status: r?.status }); break; }
+    const j = await r.json();
+    out.push(...(j.query?.allimages || []).map((i) => ({ name: i.name, url: i.url })));
+    cont = j.continue?.aicontinue || null;
+  } while (cont);
+  probe.push({ prefix, found: out.length, sample: out.slice(0, 3).map((i) => i.name) });
+  return out;
+}
+
+const imageIndex = new Map(); // nombre en minúsculas -> url
+for (const prefix of ['IconPerks', 'Iconperks', 'IconsPerks']) {
+  for (const i of await wikiImages(prefix)) imageIndex.set(i.name.toLowerCase(), i.url);
+}
+
+async function resolveUrl(kind, img) {
+  const base = fileOf(img);
+  const exact = imageIndex.get(`${base}.png`.toLowerCase());
+  if (exact) return exact;
+  if (kind === 'char') {
+    // Los retratos tienen el código del personaje (S01_, K01_…) como prefijo.
+    const code = base.split('_')[0];
+    if (!imageIndex.has(`__done_${code}`)) {
+      imageIndex.set(`__done_${code}`, true);
+      for (const i of await wikiImages(`${code}_`)) imageIndex.set(i.name.toLowerCase(), i.url);
+    }
+    const again = imageIndex.get(`${base}.png`.toLowerCase());
+    if (again) return again;
+    const opts = [...imageIndex.keys()].filter((k) => k.startsWith(`${code.toLowerCase()}_`) && /portrait/.test(k));
+    const best = opts.find((k) => /charselect/.test(k)) || opts[0];
+    return best ? imageIndex.get(best) : null;
+  }
+  return null;
+}
+
+async function fetchImage(url) {
+  const r = await politeFetch(url);
+  const type = r?.headers.get('content-type') || '';
+  if (!r || !r.ok || !type.startsWith('image')) { probe.push({ url, status: r?.status, type }); return null; }
+  return Buffer.from(await r.arrayBuffer());
 }
 
 let nuevos = 0, faltan = 0;
 const deadline = Date.now() + 15 * 60 * 1000; // el resto se baja en la próxima corrida
 const all = [...perks.map((p) => ['perk', p]), ...characters.map((c) => ['char', c])];
-const order = { perk: [0, 1], char: [0, 1] }; // la fuente que funcionó pasa primero
 for (const [kind, item] of all) {
   if (!item.image) continue;
   const file = `${kind}-${item.id.replace(/[^a-zA-Z0-9_-]/g, '_')}.png`;
   const dest = path.join(OUT, 'icons', file);
   if (!existsSync(dest)) {
     if (Date.now() > deadline) { faltan++; continue; }
-    let buf = null;
-    for (const i of order[kind]) {
-      buf = await fetchImage(SOURCES[kind][i](item.image));
-      if (buf) { order[kind] = [i, ...order[kind].filter((x) => x !== i)]; break; }
-    }
+    const url = await resolveUrl(kind, item.image);
+    const buf = url ? await fetchImage(url) : null;
+    if (!url) probe.push({ missing: kind, id: item.id, image: item.image });
     if (!buf) { faltan++; continue; }
     await writeFile(dest, buf);
     nuevos++;
@@ -138,7 +170,7 @@ for (const [kind, item] of all) {
   item.icon = `icons/${file}`;
 }
 console.log(`iconos nuevos: ${nuevos}, sin ícono: ${faltan}`, statusCount);
-await writeFile(`${RAW}/probe.json`, JSON.stringify({ statusCount, first: probe.slice(0, 10), last: probe.slice(-30) }, null, 1));
+await writeFile(`${RAW}/probe.json`, JSON.stringify({ statusCount, probe: probe.slice(0, 120) }, null, 1));
 const apiIndex = await tryText('https://dbd.tricky.lol/api/');
 if (apiIndex.text) await writeFile(`${RAW}/api-index.html`, apiIndex.text);
 
