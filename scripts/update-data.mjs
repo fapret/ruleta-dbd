@@ -139,6 +139,15 @@ async function resolveUrl(kind, img, item) {
       const u = fuzzyIndex.get(squash(k));
       if (u) return u;
     }
+    // Último recurso: buscador de archivos de la wiki.
+    const q = new URLSearchParams({ action: 'query', generator: 'search', gsrnamespace: '6', gsrsearch: `${item.name} perk icon`, gsrlimit: '10', prop: 'imageinfo', iiprop: 'url', format: 'json' });
+    const r = await politeFetch(`${WIKI_API}?${q}`);
+    if (r && r.ok) {
+      const pages = Object.values((await r.json()).query?.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+      const hit = pages.find((pg) => /icons?perks?_/i.test(pg.title)) ;
+      probe.push({ search: item.name, results: pages.map((pg) => pg.title).slice(0, 5) });
+      if (hit?.imageinfo?.[0]?.url) return hit.imageinfo[0].url;
+    }
   }
   if (kind === 'char') {
     // Los retratos tienen el código del personaje (S01_, K01_…) como prefijo.
