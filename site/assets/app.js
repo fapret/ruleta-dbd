@@ -172,9 +172,8 @@ const SETTINGS = [
   ['s-build', 'buildSize', 'number'],
   ['s-showbuild', 'showBuild', 'checked'],
   ['s-twitch-reward', 'twitchRewardId', 'value'],
-  ['s-twitch-reward-title', 'twitchRewardTitle', 'value'],
   ['s-kick-reward', 'kickRewardTitle', 'value'],
-  ['s-kick-notice-title', 'kickNoticeTitle', 'value'],
+  ['s-notice-title', 'noticeTitle', 'value'],
 ];
 
 function renderSettings() {
@@ -192,7 +191,6 @@ function renderSettings() {
 // ---------- recompensas de puntos de canal (opcional) ----------
 
 const REWARD_FIELD = { twitch: ['twitchRewardId', 's-twitch-reward', 'id'], kick: ['kickRewardTitle', 's-kick-reward', 'title'] };
-const NOTICE_FIELD = { twitch: ['twitchRewardTitle', 's-twitch-reward-title'], kick: ['kickNoticeTitle', 's-kick-notice-title'] };
 
 function renderRewards() {
   for (const prov of ['twitch', 'kick']) {
@@ -229,8 +227,7 @@ document.querySelectorAll('[id^="rw-"]').forEach((sel) => {
     if (!r) return;
     st.config.settings[key] = r[by];
     $(inputId).value = r[by];
-    const [nKey, nInput] = NOTICE_FIELD[prov];
-    if (!st.config.settings[nKey]) { st.config.settings[nKey] = r.title; $(nInput).value = r.title; }
+    if (!st.config.settings.noticeTitle) { st.config.settings.noticeTitle = r.title; $('s-notice-title').value = r.title; }
     markDirty();
     renderRewards();
   };

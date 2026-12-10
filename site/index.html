@@ -90,7 +90,10 @@
           <input id="s-build" type="number" min="1" max="8">
         </label>
         <label class="check"><input id="s-showbuild" type="checkbox"> Mostrar la build en pantalla</label>
-        <span></span>
+        <label>Título del aviso de compra
+          <input id="s-notice-title" placeholder="Opcional, ej. ¡Perk comprada!">
+          <small class="muted">Se muestra arriba del aviso cuando alguien compra una perk, en Twitch y en Kick.</small>
+        </label>
       </div>
       <div class="platform only-twitch">
         <h3>Twitch</h3>
@@ -105,10 +108,6 @@
         <label>ID de la recompensa de puntos para comprar perks
           <input id="s-twitch-reward" placeholder="Opcional">
           <small class="muted">Se completa al elegir la recompensa arriba. También podés pegarlo a mano: abrí <i>Probar</i> (en Overlay para OBS) y canjeala, el overlay muestra el ID.</small>
-        </label>
-        <label>Título del aviso de compra
-          <input id="s-twitch-reward-title" placeholder="Opcional, ej. ¡Perk comprada!">
-          <small class="muted">Se muestra arriba del aviso cuando alguien compra una perk.</small>
         </label>
         </div>
       </div>
@@ -125,10 +124,6 @@
         <label>Título de la recompensa de puntos para comprar perks
           <input id="s-kick-reward" placeholder="Opcional, ej. Comprar perk">
           <small class="muted">Es el título de tu recompensa de puntos de canal de Kick. Tiene que coincidir con el de Kick.</small>
-        </label>
-        <label>Título del aviso de compra
-          <input id="s-kick-notice-title" placeholder="Opcional, ej. ¡Perk comprada!">
-          <small class="muted">Se muestra arriba del aviso cuando alguien compra una perk.</small>
         </label>
         </div>
       </div>

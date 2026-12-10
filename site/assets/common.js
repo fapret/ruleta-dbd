@@ -53,9 +53,8 @@ export function defaultConfig() {
       optionCount: 4,
       defaultProfile: null,
       twitchRewardId: '',
-      twitchRewardTitle: '',
       kickRewardTitle: '',
-      kickNoticeTitle: '',
+      noticeTitle: '',
       showBuild: true,
       buildSize: 4,
     },
@@ -66,10 +65,13 @@ export function defaultConfig() {
 export function normalizeConfig(cfg) {
   const base = defaultConfig();
   const out = { settings: { ...base.settings, ...(cfg?.settings || {}) }, profiles: [] };
-  // Antes el título de la recompensa de Kick también era el título del aviso.
-  if (cfg?.settings && cfg.settings.kickNoticeTitle === undefined && cfg.settings.kickRewardTitle) {
-    out.settings.kickNoticeTitle = cfg.settings.kickRewardTitle;
+  // Migración: antes había un título de aviso por plataforma (o se usaba el de la recompensa de Kick).
+  const s = cfg?.settings || {};
+  if (s.noticeTitle === undefined) {
+    out.settings.noticeTitle = s.kickNoticeTitle || s.twitchRewardTitle || s.kickRewardTitle || '';
   }
+  delete out.settings.kickNoticeTitle;
+  delete out.settings.twitchRewardTitle;
   for (const p of cfg?.profiles || []) out.profiles.push({ ...newProfile(p.name), ...p });
   return out;
 }
