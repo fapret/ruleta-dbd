@@ -1,212 +1,803 @@
 {
  "statusCount": {
-  "200": 120,
-  "403": 137,
-  "404": 134,
-  "429": 149
+  "200": 300
  },
- "first": [
+ "probe": [
   {
-   "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_babySitter.png",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
+   "prefix": "IconPerks",
+   "found": 319,
+   "sample": [
+    "IconPerks_Dominance.png",
+    "IconPerks_Exultation.png",
+    "IconPerks_EyesOfBelmont.png"
+   ]
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_babySitter.png",
-   "status": 404,
-   "type": "text/html; charset=UTF-8"
+   "prefix": "Iconperks",
+   "found": 0,
+   "sample": []
   },
   {
-   "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_BBQAndChili.png",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
+   "prefix": "IconsPerks",
+   "found": 20,
+   "sample": [
+    "IconsPerks_BadaBadaBoom.png",
+    "IconsPerks_ChampionOfLight.png",
+    "IconsPerks_ChangeOfPlan.png"
+   ]
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_BBQAndChili.png",
-   "status": 404,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "BBQAndChilli",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Cannibal/iconPerks_BBQAndChili"
   },
   {
-   "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_BeastOfPrey.png",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "BoonDestroyer",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Meteor/iconPerks_BoonDestroyer"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_BeastOfPrey.png",
-   "status": 404,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "CruelConfinement",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Qatar/iconPerks_cruelConfinement"
   },
   {
-   "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_BoonDestroyer.png",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "DeadMansSwitch",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Ukraine/iconPerks_deadManSwitch"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_BoonDestroyer.png",
-   "status": 404,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "FlipFlop",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Ash/iconPerks_flipFlop"
   },
   {
-   "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_borrowedTime.png",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "FranklinsLoss",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Cannibal/iconPerks_franklinsLoss"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_borrowedTime.png",
-   "status": 200,
-   "type": "image/png"
-  }
- ],
- "last": [
-  {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconPerks_RoadLife.png",
-   "status": 404,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "GeneratorOvercharge",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/DLC4/iconPerks_generatorOvercharge"
   },
   {
-   "url": "https://dbd.tricky.lol/dbdassets/perks/T_UI_iconPerks_RoadLife.png",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "HangmansTrick",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Finland/iconPerks_hangmansTrick"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconPerks_OneTwoThreeFour.png",
-   "status": 429,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "Hex_Devour_Hope",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/DLC3/iconPerks_devourHope"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconPerks_OneTwoThreeFour.png",
-   "status": 429,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "Hex_HauntedGround",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Haiti/iconPerks_hauntedGround"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconPerks_OneTwoThreeFour.png",
-   "status": 404,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "Hex_HuntressLullaby",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/DLC5/iconPerks_HuntressLullaby"
   },
   {
-   "url": "https://dbd.tricky.lol/dbdassets/perks/T_UI_iconPerks_OneTwoThreeFour.png",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "Hex_Ruin",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/DLC3/iconPerks_ruin"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconPerks_GhostNotes.png",
-   "status": 429,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "Hex_The_Third_Seal",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/DLC3/iconPerks_theThirdSeal"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconPerks_GhostNotes.png",
-   "status": 429,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "Hex_Thrill_Of_The_Hunt",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/DLC3/iconPerks_thrillOfTheHunt"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconPerks_GhostNotes.png",
-   "status": 429,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "HexBloodFavor",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Yemen/iconPerks_hexBloodFavor"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconPerks_GhostNotes.png",
-   "status": 404,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "K22P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Aurora/iconPerks_coupDeGrace"
   },
   {
-   "url": "https://dbd.tricky.lol/dbdassets/perks/T_UI_iconPerks_GhostNotes.png",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "K26P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Ion/T_iconPerks_grimEmbrace"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_BadaBadaBoom.png",
-   "status": 200,
-   "type": "image/png"
+   "missing": "perk",
+   "id": "K26P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Ion/T_iconPerks_painResonance"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_ChangeOfPlan.png",
-   "status": 200,
-   "type": "image/png"
+   "missing": "perk",
+   "id": "K26P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Ion/T_iconPerks_hexPentimento"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_TeamworkFullCircuit.png",
-   "status": 200,
-   "type": "image/png"
+   "missing": "perk",
+   "id": "K27P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Kepler/iconPerks_floodOfRage"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_ExtrasensoryPerception.png",
-   "status": 200,
-   "type": "image/png"
+   "missing": "perk",
+   "id": "K28P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Meteor/iconPerks_DarknessRevelated"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_WeSeeYou.png",
-   "status": 200,
-   "type": "image/png"
+   "missing": "perk",
+   "id": "K29P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Orion/iconPerks_AwakenedAwarenesss"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_TeamworkSoftSpoken.png",
-   "status": 200,
-   "type": "image/png"
+   "missing": "perk",
+   "id": "K32P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Umbra/IconPerks_SelfAware"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_FlowState.png",
-   "status": 404,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "K34P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Yerkes/iconPerks_twoCanPlay"
   },
   {
-   "url": "https://dbd.tricky.lol/dbdassets/perks/T_UI_iconsPerks_FlowState.png",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "K34P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Yerkes/iconPerks_friendsTillTheEnd"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_aPlaceForUs.png",
-   "status": 429,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "K38P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Gelato/T_UI_iconPerks_AllShakingThunder"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_aPlaceForUs.png",
-   "status": 429,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "K38P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Gelato/T_UI_iconPerks_ScourgeHookJaggedCompass"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_aPlaceForUs.png",
-   "status": 404,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "K38P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Gelato/T_UI_iconPerks_NoQuarter"
   },
   {
-   "url": "https://dbd.tricky.lol/dbdassets/perks/T_UI_iconsPerks_aPlaceForUs.png",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "K40P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Ketchup/T_UI_iconPerks_HelpWanted"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_FiveMovesAhead.png",
-   "status": 429,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "K40P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Ketchup/T_UI_iconPerks_PhantomFear"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_FiveMovesAhead.png",
-   "status": 429,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "K40P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Ketchup/T_UI_iconPerks_Haywire"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_FiveMovesAhead.png",
-   "status": 404,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "K41P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Maple/T_UI_iconPerks_Ravenous"
   },
   {
-   "url": "https://dbd.tricky.lol/dbdassets/perks/T_UI_iconsPerks_FiveMovesAhead.png",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "K41P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Maple/T_UI_iconPerks_WanderingEye"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_WideOpenThrottle.png",
-   "status": 429,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "K41P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Maple/T_UI_iconPerks_HexOvertureOfDoom"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_WideOpenThrottle.png",
-   "status": 429,
-   "type": "text/html; charset=UTF-8"
+   "missing": "perk",
+   "id": "No_One_Escapes_Death",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/iconPerks_noOneEscapesDeath"
   },
   {
-   "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/T_UI_iconsPerks_WideOpenThrottle.png",
-   "status": 200,
-   "type": "image/png"
+   "missing": "perk",
+   "id": "Open_Handed",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/DLC3/iconPerks_openHanded"
+  },
+  {
+   "missing": "perk",
+   "id": "Rancor",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Haiti/iconPerks_hatred"
+  },
+  {
+   "missing": "perk",
+   "id": "S29P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Ion/T_iconPerks_Overcome"
+  },
+  {
+   "missing": "perk",
+   "id": "S29P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Ion/T_iconPerks_CorrectiveAction"
+  },
+  {
+   "missing": "perk",
+   "id": "S29P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Ion/T_iconPerks_BoonExponential"
+  },
+  {
+   "missing": "perk",
+   "id": "S30P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Kepler/iconPerks_darkTheory"
+  },
+  {
+   "missing": "perk",
+   "id": "S34P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Quantum/iconPerks_VittoriosGambit"
+  },
+  {
+   "missing": "perk",
+   "id": "S39P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Wormhole/iconPerks_LightFooted"
+  },
+  {
+   "missing": "perk",
+   "id": "S41P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Applepie/iconsPerks_InvocationWeavingSpiders"
+  },
+  {
+   "missing": "perk",
+   "id": "S41P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Applepie/iconsPerks_StrengthInShadows"
+  },
+  {
+   "missing": "perk",
+   "id": "S41P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Applepie/iconsPerks_Wicked"
+  },
+  {
+   "missing": "perk",
+   "id": "S45P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Gelato/T_UI_iconsPerks_InvocationTreacherousCrows"
+  },
+  {
+   "missing": "perk",
+   "id": "S45P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Gelato/T_UI_iconsPerks_CleanBreak"
+  },
+  {
+   "missing": "perk",
+   "id": "S45P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Gelato/T_UI_iconsPerks_ShoulderTheBurden"
+  },
+  {
+   "missing": "perk",
+   "id": "S47P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Lasagna/T_UI_iconPerks_ApocalypticIngenuity"
+  },
+  {
+   "missing": "perk",
+   "id": "S47P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Lasagna/T_UI_iconPerks_ComeAndGetMe"
+  },
+  {
+   "missing": "perk",
+   "id": "S47P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Lasagna/T_UI_iconPerks_TeamworkThrowDown"
+  },
+  {
+   "missing": "perk",
+   "id": "S48P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Lasagna/T_UI_iconPerks_Conviction"
+  },
+  {
+   "missing": "perk",
+   "id": "S48P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Lasagna/T_UI_iconPerks_LastStand"
+  },
+  {
+   "missing": "perk",
+   "id": "S48P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Lasagna/T_UI_iconPerks_TeamworkToughenUp"
+  },
+  {
+   "missing": "perk",
+   "id": "S49P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Maple/T_UI_iconPerks_RoadLife"
+  },
+  {
+   "missing": "perk",
+   "id": "S49P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Maple/T_UI_iconPerks_OneTwoThreeFour"
+  },
+  {
+   "missing": "perk",
+   "id": "S49P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Maple/T_UI_iconPerks_GhostNotes"
+  },
+  {
+   "missing": "perk",
+   "id": "S52P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Quiche/T_UI_iconsPerks_FlowState"
+  },
+  {
+   "missing": "perk",
+   "id": "S52P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Quiche/T_UI_iconsPerks_aPlaceForUs"
+  },
+  {
+   "missing": "perk",
+   "id": "S52P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Quiche/T_UI_iconsPerks_FiveMovesAhead"
+  },
+  {
+   "missing": "perk",
+   "id": "S53P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Sushi/T_UI_iconsPerks_LendaHand"
+  },
+  {
+   "missing": "perk",
+   "id": "S54P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Udon/T_UI_iconsPerks_FruitsOfYourLabor"
+  },
+  {
+   "missing": "perk",
+   "id": "S54P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Udon/T_UI_iconsPerks_SalvationsCry"
+  },
+  {
+   "missing": "perk",
+   "id": "S54P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Udon/T_UI_iconsPerks_BoonSteadfast"
+  },
+  {
+   "missing": "perk",
+   "id": "S55P01",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Waffle/T_UI_iconsPerks_ValkyriesRage"
+  },
+  {
+   "missing": "perk",
+   "id": "S55P02",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Waffle/T_UI_iconsPerks_SharedTrauma"
+  },
+  {
+   "missing": "perk",
+   "id": "S55P03",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/Waffle/T_UI_iconsPerks_BestGiftEver"
+  },
+  {
+   "missing": "perk",
+   "id": "Self_Care",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/iconPerks_selfCare"
+  },
+  {
+   "missing": "perk",
+   "id": "Thanatophobia",
+   "image": "/Game/UI/UMGAssets/Icons/Perks/iconPerks_thatanophobia"
+  },
+  {
+   "prefix": "S01_",
+   "found": 14,
+   "sample": [
+    "S01_Body01.png",
+    "S01_Body01_P01.png",
+    "S01_DwightFairfield_Portrait.png"
+   ]
+  },
+  {
+   "prefix": "S02_",
+   "found": 6,
+   "sample": [
+    "S02_MegThomas_Portrait.png",
+    "S02_PCharm001.png",
+    "S02_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S03_",
+   "found": 6,
+   "sample": [
+    "S03_ClaudetteMorel_Portrait.png",
+    "S03_PCharm001.png",
+    "S03_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S04_",
+   "found": 6,
+   "sample": [
+    "S04_JakePark_Portrait.png",
+    "S04_PCharm001.png",
+    "S04_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S05_",
+   "found": 6,
+   "sample": [
+    "S05_NeaKarlsson_Portrait.png",
+    "S05_PCharm001.png",
+    "S05_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S06_",
+   "found": 6,
+   "sample": [
+    "S06_LaurieStrode_Portrait.png",
+    "S06_PCharm001.png",
+    "S06_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S07_",
+   "found": 7,
+   "sample": [
+    "S07_AceVisconti_Portrait.png",
+    "S07_PCharm001.png",
+    "S07_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S08_",
+   "found": 6,
+   "sample": [
+    "S08_BillOverbeck_Portrait.png",
+    "S08_PCharm001.png",
+    "S08_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S09_",
+   "found": 6,
+   "sample": [
+    "S09_FengMin_Portrait.png",
+    "S09_PCharm001.png",
+    "S09_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S10_",
+   "found": 6,
+   "sample": [
+    "S10_DavidKing_Portrait.png",
+    "S10_PCharm001.png",
+    "S10_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S13_",
+   "found": 6,
+   "sample": [
+    "S13_KateDenson_Portrait.png",
+    "S13_PCharm001.png",
+    "S13_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S11_",
+   "found": 7,
+   "sample": [
+    "S11_Main.jpg",
+    "S11_PCharm001.png",
+    "S11_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S12_",
+   "found": 6,
+   "sample": [
+    "S12_DavidTapp_Portrait.png",
+    "S12_PCharm001.png",
+    "S12_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S14_",
+   "found": 6,
+   "sample": [
+    "S14_AdamFrancis_Portrait.png",
+    "S14_PCharm001.png",
+    "S14_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S15_",
+   "found": 6,
+   "sample": [
+    "S15_JeffJohansen_Portrait.png",
+    "S15_PCharm001.png",
+    "S15_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S16_",
+   "found": 6,
+   "sample": [
+    "S16_JaneRomero_Portrait.png",
+    "S16_PCharm001.png",
+    "S16_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S17_",
+   "found": 6,
+   "sample": [
+    "S17_AshWilliams_Portrait.png",
+    "S17_PCharm001.png",
+    "S17_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "T_",
+   "found": 1166,
+   "sample": [
+    "T_CardOffering_Front03_spectral.png",
+    "T_HDR_Halloween2026_Sky_HalfMirrorBall.png",
+    "T_LM_Poster_01_BC.png"
+   ]
+  },
+  {
+   "prefix": "S18_",
+   "found": 6,
+   "sample": [
+    "S18_NancyWheeler_Portrait.png",
+    "S18_PCharm001.png",
+    "S18_PCharm002.png"
+   ]
+  },
+  {
+   "prefix": "S20_",
+   "found": 6,
+   "sample": [
+    "S20_PCharm001.png",
+    "S20_PCharm002.png",
+    "S20_PCharm003.png"
+   ]
+  },
+  {
+   "prefix": "S21_",
+   "found": 6,
+   "sample": [
+    "S21_PCharm001.png",
+    "S21_PCharm002.png",
+    "S21_PCharm003.png"
+   ]
+  },
+  {
+   "prefix": "S22_",
+   "found": 68,
+   "sample": [
+    "S22_CherylMason_Portrait.png",
+    "S22_Head006.png",
+    "S22_Head007.png"
+   ]
+  },
+  {
+   "prefix": "S23_",
+   "found": 178,
+   "sample": [
+    "S23_FelixRichter_Portrait.png",
+    "S23_Head006.png",
+    "S23_Head007.png"
+   ]
+  },
+  {
+   "prefix": "S24_",
+   "found": 164,
+   "sample": [
+    "S24_ElodieRakoto_Portrait.png",
+    "S24_Head001_04.png",
+    "S24_Head002_01.png"
+   ]
+  },
+  {
+   "prefix": "S25_",
+   "found": 183,
+   "sample": [
+    "S25_Head001_03.png",
+    "S25_Head002_01.png",
+    "S25_Head006.png"
+   ]
+  },
+  {
+   "prefix": "S26_",
+   "found": 53,
+   "sample": [
+    "S26_Head006.png",
+    "S26_Head008.png",
+    "S26_Head009.png"
+   ]
+  },
+  {
+   "prefix": "S27_",
+   "found": 46,
+   "sample": [
+    "S27_Head006.png",
+    "S27_Head008.png",
+    "S27_Head009.png"
+   ]
+  },
+  {
+   "prefix": "S28_",
+   "found": 186,
+   "sample": [
+    "S28_Head006.png",
+    "S28_Head007.png",
+    "S28_Head01.png"
+   ]
+  },
+  {
+   "prefix": "S29_",
+   "found": 111,
+   "sample": [
+    "S29_Head006.png",
+    "S29_Head006_01.png",
+    "S29_Head008.png"
+   ]
+  },
+  {
+   "prefix": "S30_",
+   "found": 29,
+   "sample": [
+    "S30_Head006.png",
+    "S30_Head008.png",
+    "S30_Head009.png"
+   ]
+  },
+  {
+   "prefix": "S31_",
+   "found": 140,
+   "sample": [
+    "S31_HaddieKaur_Portrait.png",
+    "S31_Head006.png",
+    "S31_Head007.png"
+   ]
+  },
+  {
+   "prefix": "S32_",
+   "found": 43,
+   "sample": [
+    "S32_AdaWong_Portrait.png",
+    "S32_Head006.png",
+    "S32_Head008.png"
+   ]
+  },
+  {
+   "prefix": "S33_",
+   "found": 33,
+   "sample": [
+    "S33_Head006.png",
+    "S33_Head008.png",
+    "S33_Head01.png"
+   ]
+  },
+  {
+   "prefix": "S34_",
+   "found": 156,
+   "sample": [
+    "S34_Geralt_charSelect_portraitHUD.png",
+    "S34_Head006.png",
+    "S34_Head006_01.png"
+   ]
+  },
+  {
+   "prefix": "S35_",
+   "found": 168,
+   "sample": [
+    "S35_Head006.png",
+    "S35_Head006_01.png",
+    "S35_Head007.png"
+   ]
+  },
+  {
+   "prefix": "S36_",
+   "found": 162,
+   "sample": [
+    "S36_Head006.png",
+    "S36_Head007.png",
+    "S36_Head007_01.png"
+   ]
+  },
+  {
+   "prefix": "S37_",
+   "found": 118,
+   "sample": [
+    "S37_GabrielSoma_Portrait.png",
+    "S37_Head006.png",
+    "S37_Head007.png"
+   ]
+  },
+  {
+   "prefix": "S38_",
+   "found": 62,
+   "sample": [
+    "S38_Head001.png",
+    "S38_Head006.png",
+    "S38_Head007.png"
+   ]
+  },
+  {
+   "prefix": "S39_",
+   "found": 55,
+   "sample": [
+    "S39_EllenRipley_Portrait.png",
+    "S39_Head006.png",
+    "S39_Head007.png"
+   ]
+  },
+  {
+   "prefix": "S40_",
+   "found": 43,
+   "sample": [
+    "S40_AlanWake_Portrait.png",
+    "S40_Head006.png",
+    "S40_Head007.png"
+   ]
+  },
+  {
+   "prefix": "S41_",
+   "found": 109,
+   "sample": [
+    "S41_Head006.png",
+    "S41_Head006_01.png",
+    "S41_Head008.png"
+   ]
+  },
+  {
+   "prefix": "S42_",
+   "found": 72,
+   "sample": [
+    "S42_Accessory006.png",
+    "S42_Accessory007.png",
+    "S42_Accessory008.png"
+   ]
+  },
+  {
+   "prefix": "S43_",
+   "found": 45,
+   "sample": [
+    "S43_Head007.png",
+    "S43_Head008.png",
+    "S43_Head009.png"
+   ]
+  },
+  {
+   "prefix": "S45_",
+   "found": 95,
+   "sample": [
+    "S45_Head006.png",
+    "S45_Head006_01.png",
+    "S45_Head01.png"
+   ]
+  },
+  {
+   "prefix": "S46_",
+   "found": 110,
+   "sample": [
+    "S46_Head006.png",
+    "S46_Head006_01.png",
+    "S46_Head007.png"
+   ]
+  },
+  {
+   "prefix": "S47_",
+   "found": 38,
+   "sample": [
+    "S47_Head006.png",
+    "S47_Head007.png",
+    "S47_Head008.png"
+   ]
+  },
+  {
+   "prefix": "S48_",
+   "found": 33,
+   "sample": [
+    "S48_Head006.png",
+    "S48_Head007.png",
+    "S48_Head008.png"
+   ]
   }
  ]
 }
