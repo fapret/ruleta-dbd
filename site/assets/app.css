@@ -116,3 +116,5 @@ p.small { font-size: 12px; margin: 6px 0 12px; }
 
 .savebar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; padding: 10px 12px 10px 18px; border-radius: 12px; background: #221a20; border: 1px solid #5a1a26; box-shadow: 0 10px 30px #000a; z-index: 10; }
 .foot { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 0 90px; }
+label.check { flex-wrap: wrap; }
+label.check small { flex-basis: 100%; }

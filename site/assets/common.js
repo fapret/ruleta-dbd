@@ -58,6 +58,7 @@ export function defaultConfig() {
       showBuild: true,
       buildSize: 4,
       buildSeparatorEvery: 0,
+      repeatAcrossGroups: false,
     },
     profiles: [],
   };

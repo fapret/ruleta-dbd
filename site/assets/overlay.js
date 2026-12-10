@@ -62,11 +62,11 @@ function startMirror() {
   let last = JSON.stringify(state.build);
   const apply = (json) => {
     if (!json || json === last) return;
-    const before = new Set(state.build.map((b) => b.perkId));
+    const before = state.build.map((b) => JSON.stringify(b));
     last = json;
     try { state.build = JSON.parse(json); } catch { return; }
     localStorage.setItem(buildKey(), json);
-    renderBuild(state.build.find((b) => !before.has(b.perkId))?.perkId);
+    renderBuild(state.build.findIndex((b, i) => before[i] !== JSON.stringify(b)));
   };
   if (DEMO) {
     // En la demo no hay servidor: se sincroniza por localStorage (mismo navegador).
@@ -274,8 +274,8 @@ async function spin(profileName, roleArg, by) {
     return;
   }
   const role = roleArg || profile.role || 'survivor';
-  const inBuild = new Set(state.build.map((b) => b.perkId));
-  let pool = profilePerks(profile, role, state.data).filter((id) => !inBuild.has(id));
+  const blocked = blockedPerks();
+  let pool = profilePerks(profile, role, state.data).filter((id) => !blocked.has(id));
   const count = Math.max(2, Math.min(6, Number(state.config.settings.optionCount) || 4));
   if (pool.length < 2) {
     toast(`El perfil <b>${escapeHtml(profile.name)}</b> no tiene perks suficientes de ${ROLES[role].toLowerCase()}`, 'warn');
@@ -436,25 +436,64 @@ function saveBuild() {
   }
 }
 
-function addToBuild(item) {
-  const size = Math.max(1, Number(state.config.settings.buildSize) || 4);
-  state.build = state.build.filter((b) => b.perkId !== item.perkId);
-  state.build.push(item);
-  while (state.build.length > size) state.build.shift();
-  saveBuild();
-  renderBuild(item.perkId);
+function separatorEvery() {
+  return Math.max(0, Math.floor(Number(state.config.settings.buildSeparatorEvery) || 0));
 }
 
-function renderBuild(flash) {
+// Con "perks repetidas entre grupos", cada tramo entre separadores es una build aparte (ej. un jugador).
+function groupMode() {
+  return !!state.config.settings.repeatAcrossGroups && separatorEvery() > 0;
+}
+
+// Índice donde empieza el grupo que se está llenando ahora.
+function currentGroupStart() {
+  const every = separatorEvery();
+  return Math.floor(state.build.length / every) * every;
+}
+
+// Perks que no pueden volver a salir: las de toda la build, o solo las del grupo actual.
+function blockedPerks() {
+  const items = groupMode() ? state.build.slice(currentGroupStart()) : state.build;
+  return new Set(items.map((b) => b.perkId));
+}
+
+function addToBuild(item) {
+  const size = Math.max(1, Number(state.config.settings.buildSize) || 4);
+  let index;
+  if (groupMode()) {
+    const start = currentGroupStart();
+    const dup = state.build.findIndex((b, i) => i >= start && b.perkId === item.perkId);
+    if (dup >= 0) {
+      // Ya está en el grupo actual: solo se actualiza quién la consiguió.
+      state.build[dup] = item;
+      index = dup;
+    } else {
+      state.build.push(item);
+      // Si se llena, se borra el grupo más viejo entero para que no se corran los separadores.
+      const every = separatorEvery();
+      while (state.build.length > size) state.build.splice(0, Math.min(every, state.build.length - 1));
+      index = state.build.length - 1;
+    }
+  } else {
+    state.build = state.build.filter((b) => b.perkId !== item.perkId);
+    state.build.push(item);
+    while (state.build.length > size) state.build.shift();
+    index = state.build.length - 1;
+  }
+  saveBuild();
+  renderBuild(index);
+}
+
+function renderBuild(flashIndex = -1) {
   const box = $('build');
   if (!box) return;
   box.hidden = state.config.settings.showBuild === false || !state.build.length;
-  const every = Math.max(0, Math.floor(Number(state.config.settings.buildSeparatorEvery) || 0));
+  const every = separatorEvery();
   $('build-slots').innerHTML = state.build.map((b, i) => {
     const p = state.data.perkById[b.perkId];
     const sep = every && i > 0 && i % every === 0 ? '<div class="b-sep"></div>' : '';
     const tag = b.how === 'vote' ? 'Votada' : `Comprada${b.by ? ` · ${escapeHtml(b.by)}` : ''}`;
-    return `${sep}<div class="b-slot ${b.how !== 'vote' ? 'bought' : ''} ${b.perkId === flash ? 'flash' : ''}">
+    return `${sep}<div class="b-slot ${b.how !== 'vote' ? 'bought' : ''} ${i === flashIndex ? 'flash' : ''}">
       ${perkIcon(b.perkId)}<div class="b-name">${escapeHtml(perkName(p))}</div><div class="b-tag">${tag}</div></div>`;
   }).join('');
 }
