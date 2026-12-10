@@ -92,6 +92,7 @@ async function fetchConfig() {
     const info = await r.json();
     state.user = info.user;
     state.config = normalizeConfig(info.config);
+    if (state.data) renderBuild();
     if (!state.config.profiles.length) status('Todavía no creaste perfiles en la web de configuración.', true);
     else status('');
     return info;
@@ -448,10 +449,12 @@ function renderBuild(flash) {
   const box = $('build');
   if (!box) return;
   box.hidden = state.config.settings.showBuild === false || !state.build.length;
-  $('build-slots').innerHTML = state.build.map((b) => {
+  const every = Math.max(0, Math.floor(Number(state.config.settings.buildSeparatorEvery) || 0));
+  $('build-slots').innerHTML = state.build.map((b, i) => {
     const p = state.data.perkById[b.perkId];
+    const sep = every && i > 0 && i % every === 0 ? '<div class="b-sep"></div>' : '';
     const tag = b.how === 'vote' ? 'Votada' : `Comprada${b.by ? ` · ${escapeHtml(b.by)}` : ''}`;
-    return `<div class="b-slot ${b.how !== 'vote' ? 'bought' : ''} ${b.perkId === flash ? 'flash' : ''}">
+    return `${sep}<div class="b-slot ${b.how !== 'vote' ? 'bought' : ''} ${b.perkId === flash ? 'flash' : ''}">
       ${perkIcon(b.perkId)}<div class="b-name">${escapeHtml(perkName(p))}</div><div class="b-tag">${tag}</div></div>`;
   }).join('');
 }

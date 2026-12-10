@@ -451,7 +451,7 @@ async function putBuild(key, request, env) {
   await env.DB.prepare(
     `INSERT INTO overlay_state (user_id, build, updated_at) VALUES (?1, ?2, ?3)
      ON CONFLICT(user_id) DO UPDATE SET build = ?2, updated_at = ?3`
-  ).bind(u.id, JSON.stringify(body.build.slice(0, 12)), now).run();
+  ).bind(u.id, JSON.stringify(body.build.slice(0, 32)), now).run();
   return json({ ok: true, updatedAt: now });
 }
 

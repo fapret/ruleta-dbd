@@ -57,6 +57,7 @@ export function defaultConfig() {
       noticeTitle: '',
       showBuild: true,
       buildSize: 4,
+      buildSeparatorEvery: 0,
     },
     profiles: [],
   };

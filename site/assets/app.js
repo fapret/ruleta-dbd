@@ -170,6 +170,7 @@ const SETTINGS = [
   ['s-secs', 'voteSeconds', 'number'],
   ['s-count', 'optionCount', 'number'],
   ['s-build', 'buildSize', 'number'],
+  ['s-build-sep', 'buildSeparatorEvery', 'number'],
   ['s-showbuild', 'showBuild', 'checked'],
   ['s-notice-title', 'noticeTitle', 'value'],
 ];
