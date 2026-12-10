@@ -197,10 +197,12 @@ function renderRewards() {
     const cache = st.rewards[prov];
     const [key, by] = REWARD_FIELD[prov];
     const current = st.config.settings[key] || '';
-    const list = Array.isArray(cache?.list) ? cache.list : [];
+    // Solo sirven las recompensas que piden texto: ahí el chat escribe qué perk quiere.
+    const all = Array.isArray(cache?.list) ? cache.list : [];
+    const list = all.filter((r) => r.input);
     const opts = ['<option value="">Ninguna (sin compras con puntos)</option>'];
     for (const r of list) {
-      const extra = [`${r.cost} pts`, r.input ? '' : 'no pide texto', r.enabled ? '' : 'desactivada'].filter(Boolean).join(' · ');
+      const extra = [`${r.cost} pts`, r.enabled ? '' : 'desactivada'].filter(Boolean).join(' · ');
       opts.push(`<option value="${escapeHtml(r[by])}" ${r[by] === current ? 'selected' : ''}>${escapeHtml(r.title)} (${extra})</option>`);
     }
     // Valor guardado que no está en la lista (por ejemplo, antes de cargar las recompensas).
@@ -211,9 +213,9 @@ function renderRewards() {
     let text = '';
     if (!cache) text = 'Tocá "Cargar mis recompensas" para elegir la recompensa que el chat usa para comprar perks.';
     else if (!Array.isArray(cache.list)) text = cache.list?.error || 'No se pudieron leer las recompensas.';
-    else if (!list.length) text = 'No tenés recompensas creadas. Creá una que pida texto al espectador y volvé a cargarlas.';
-    const picked = list.find((r) => r[by] === current);
-    if (picked && !picked.input) text = 'Esta recompensa no pide texto: el chat no va a poder escribir qué perk quiere.';
+    else if (!list.length) text = all.length
+      ? 'Ninguna de tus recompensas pide texto al espectador. Creá una que lo pida y volvé a cargarlas.'
+      : 'No tenés recompensas creadas. Creá una que pida texto al espectador y volvé a cargarlas.';
     msg.textContent = text;
   }
 }
