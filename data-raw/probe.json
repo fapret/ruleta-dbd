@@ -1,0 +1,27 @@
+{
+ "sample": "/Game/UI/UMGAssets/Icons/Perks/DLC3/iconPerks_aceInTheHole",
+ "base": "iconPerks_aceInTheHole",
+ "probe": [
+  {
+   "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_aceInTheHole",
+   "status": 403,
+   "type": "text/html; charset=UTF-8"
+  },
+  {
+   "url": "https://dbd.tricky.lol/dbdassets//Game/UI/UMGAssets/Icons/Perks/DLC3/iconPerks_aceInTheHole",
+   "status": 403,
+   "type": "text/html; charset=UTF-8"
+  },
+  {
+   "url": "https://dbd.tricky.lol//Game/UI/UMGAssets/Icons/Perks/DLC3/iconPerks_aceInTheHole",
+   "status": 403,
+   "type": "text/html; charset=UTF-8"
+  },
+  {
+   "url": "https://dbd.tricky.lol/dbdassets/perks/DLC3/iconPerks_aceInTheHole",
+   "status": 403,
+   "type": "text/html; charset=UTF-8"
+  }
+ ],
+ "apiIndexStatus": 200
+}
