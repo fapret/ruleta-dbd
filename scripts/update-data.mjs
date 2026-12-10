@@ -117,6 +117,7 @@ async function fetchImage(url) {
 }
 
 let nuevos = 0, faltan = 0;
+const deadline = Date.now() + 15 * 60 * 1000; // el resto se baja en la próxima corrida
 const all = [...perks.map((p) => ['perk', p]), ...characters.map((c) => ['char', c])];
 const order = { perk: [0, 1], char: [0, 1] }; // la fuente que funcionó pasa primero
 for (const [kind, item] of all) {
@@ -124,6 +125,7 @@ for (const [kind, item] of all) {
   const file = `${kind}-${item.id.replace(/[^a-zA-Z0-9_-]/g, '_')}.png`;
   const dest = path.join(OUT, 'icons', file);
   if (!existsSync(dest)) {
+    if (Date.now() > deadline) { faltan++; continue; }
     let buf = null;
     for (const i of order[kind]) {
       buf = await fetchImage(SOURCES[kind][i](item.image));

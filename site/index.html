@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Ruleta DBD · Configuración</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ruleta de perks de Dead by Daylight para tu stream en Twitch o Kick, con votación del chat.">
+  <link rel="stylesheet" href="assets/app.css">
+  <script src="assets/env.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">◆</span> Ruleta DBD</div>
+    <div id="me" class="me" hidden>
+      <img id="me-avatar" alt="">
+      <span id="me-name"></span>
+      <button id="logout" class="ghost">Salir</button>
+    </div>
+  </header>
+
+  <main id="login" class="login" hidden>
+    <h1>Ruleta de perks de Dead by Daylight para tu stream</h1>
+    <p>Tu chat gira la ruleta con <code>!dbdRoullete</code>, vota entre 4 perks con <code>!dbdVote</code> y puede comprarte perks con Bits o Kicks.
+      Iniciá sesión para crear tus perfiles y obtener el link del overlay para OBS.</p>
+    <div class="login-buttons">
+      <a id="login-twitch" class="btn twitch">Entrar con Twitch</a>
+      <a id="login-kick" class="btn kick">Entrar con Kick</a>
+    </div>
+    <p id="login-error" class="error" hidden></p>
+  </main>
+
+  <main id="app" class="app" hidden>
+    <section class="card">
+      <h2>Overlay para OBS</h2>
+      <p class="muted">En OBS agregá una fuente <b>Navegador</b> con esta URL, tamaño 1920×1080. Nadie más debería verla: si se filtra, generá una nueva.</p>
+      <div class="row">
+        <input id="overlay-url" readonly>
+        <button id="copy-url">Copiar</button>
+        <a id="preview" class="btn ghost" target="_blank">Probar</a>
+        <button id="rotate-key" class="ghost">Nueva URL</button>
+      </div>
+      <details>
+        <summary>Comandos del chat</summary>
+        <ul class="commands">
+          <li><code>!dbdRoullete</code>: gira la ruleta con el perfil por defecto.</li>
+          <li><code>!dbdRoullete fapret</code>: usa el perfil <i>fapret</i>. Podés agregar <code>killer</code> o <code>survivor</code> para cambiar el rol.</li>
+          <li><code>!dbdVote 1</code> … <code>!dbdVote 4</code>: votar (cada persona puede cambiar su voto).</li>
+          <li><code>!dbdBuy nombre de la perk</code> junto con Bits (Twitch) o Kicks (Kick): compra una perk de las habilitadas. En Kick también sirve escribir el nombre en el mensaje del regalo.</li>
+          <li><code>!dbdReset</code> (mods): vacía la build. <code>!dbdCancel</code> (mods): cancela la votación.</li>
+        </ul>
+        <p class="muted">Para ubicar la ruleta y la build por separado en OBS, agregá dos fuentes con <code>&amp;only=roulette</code> y <code>&amp;only=build</code> al final de la URL.</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Ajustes</h2>
+      <div class="grid2">
+        <label>Quién puede girar la ruleta
+          <select id="s-perm">
+            <option value="mods">Streamer y moderadores</option>
+            <option value="everyone">Todo el chat</option>
+          </select>
+        </label>
+        <label>Duración de la votación (segundos)
+          <input id="s-secs" type="number" min="10" max="600">
+        </label>
+        <label>Cantidad de opciones
+          <input id="s-count" type="number" min="2" max="6">
+        </label>
+        <label>Perks en la build
+          <input id="s-build" type="number" min="1" max="8">
+        </label>
+        <label class="check"><input id="s-showbuild" type="checkbox"> Mostrar la build en pantalla</label>
+        <span></span>
+        <label>Twitch: ID de la recompensa de puntos para comprar perks
+          <input id="s-twitch-reward" placeholder="Opcional">
+          <small class="muted">Creá una recompensa que pida texto. Para ver su ID abrí <i>Probar</i> y canjeala: el overlay lo muestra.</small>
+        </label>
+        <label>Kick: título de la recompensa para comprar perks
+          <input id="s-kick-reward" placeholder="Opcional, ej. Comprar perk">
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Perfiles</h2>
+        <button id="add-profile">+ Nuevo perfil</button>
+      </div>
+      <div id="profile-tabs" class="tabs"></div>
+      <div id="profile-empty" class="muted" hidden>Creá tu primer perfil. El nombre es lo que se escribe después de <code>!dbdRoullete</code>.</div>
+
+      <div id="editor" hidden>
+        <div class="grid3">
+          <label>Nombre (comando)
+            <input id="p-name" maxlength="25">
+          </label>
+          <label>Rol por defecto
+            <select id="p-role">
+              <option value="survivor">Superviviente</option>
+              <option value="killer">Asesino</option>
+            </select>
+          </label>
+          <div class="actions">
+            <button id="p-default" class="ghost"></button>
+            <button id="p-dup" class="ghost">Duplicar</button>
+            <button id="p-delete" class="danger">Borrar</button>
+          </div>
+        </div>
+
+        <h3>Personajes que tenés <span id="char-count" class="muted"></span></h3>
+        <p class="muted">Al elegir un personaje se suman sus 3 perks. Las perks genéricas se incluyen si está marcada la opción.</p>
+        <div class="row">
+          <input id="char-search" placeholder="Buscar personaje…">
+          <button data-chars="all" class="ghost">Todos</button>
+          <button data-chars="none" class="ghost">Ninguno</button>
+          <label class="check"><input id="p-generic" type="checkbox"> Incluir perks genéricas</label>
+        </div>
+        <div id="chars" class="chars"></div>
+
+        <h3>Perks <span id="perk-count" class="muted"></span></h3>
+        <p class="muted">Clic en una perk para sacarla o agregarla a mano. Con <b>$</b> la marcás como comprable por el chat.</p>
+        <div class="row">
+          <div class="seg" id="perk-role">
+            <button data-role="survivor" class="on">Superviviente</button>
+            <button data-role="killer">Asesino</button>
+          </div>
+          <input id="perk-search" placeholder="Buscar perk…">
+          <select id="perk-filter">
+            <option value="all">Todas</option>
+            <option value="in">Disponibles</option>
+            <option value="out">No disponibles</option>
+            <option value="buyable">Comprables</option>
+          </select>
+        </div>
+        <div id="perks" class="perks"></div>
+
+        <h3>Compras del chat</h3>
+        <div class="grid3">
+          <label>Precio en Bits (Twitch)
+            <input id="p-bits" type="number" min="1">
+          </label>
+          <label>Precio en Kicks (Kick)
+            <input id="p-kicks" type="number" min="1">
+          </label>
+        </div>
+        <p class="muted">Alias: otros nombres con los que el chat puede pedir la perk, separados por coma (ej. <i>me la pela</i>).</p>
+        <div id="buyables" class="buyables"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="savebar" class="savebar" hidden>
+    <span id="save-msg">Tenés cambios sin guardar</span>
+    <button id="save">Guardar</button>
+  </div>
+
+  <footer class="foot">Datos de perks: <a href="https://dbd.tricky.lol" target="_blank" rel="noopener">dbd.tricky.lol</a> · No afiliado a Behaviour Interactive.</footer>
+
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>

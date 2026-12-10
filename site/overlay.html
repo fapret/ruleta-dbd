@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Ruleta DBD · Overlay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="assets/overlay.css">
+  <script src="assets/env.js"></script>
+</head>
+<body>
+  <div id="stage">
+    <section id="roulette" hidden>
+      <header>
+        <div class="title"><span class="dot"></span><span id="r-title">Ruleta de perks</span></div>
+        <div id="r-sub" class="sub"></div>
+      </header>
+      <div id="slots" class="slots"></div>
+      <footer>
+        <div id="r-hint" class="hint"></div>
+        <div class="timer"><div id="r-timer-bar"></div></div>
+      </footer>
+    </section>
+
+    <section id="build" hidden>
+      <div class="build-title">Build</div>
+      <div id="build-slots" class="build-slots"></div>
+    </section>
+
+    <div id="toasts"></div>
+    <div id="status"></div>
+  </div>
+
+  <form id="tester" hidden autocomplete="off">
+    <input id="tester-user" value="streamer" title="Usuario">
+    <input id="tester-text" placeholder="!dbdRoullete · !dbdVote 2 · !dbdBuy nombre" title="Mensaje">
+    <input id="tester-amount" type="number" min="0" placeholder="Bits/Kicks" title="Monto (simula Bits o Kicks)">
+    <button>Enviar</button>
+  </form>
+
+  <script type="module" src="assets/overlay.js"></script>
+</body>
+</html>

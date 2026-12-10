@@ -1,0 +1,23 @@
+name = "ruleta-dbd-api"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+# API en un subdominio de fapret.com (la zona ya está en Cloudflare).
+routes = [
+  { pattern = "dbd-ruleta-api.fapret.com", custom_domain = true }
+]
+
+[vars]
+SITE_URL = "https://dbd-ruleta.fapret.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ruleta-dbd"
+database_id = "D1_DATABASE_ID" # lo reemplaza el workflow con el secret D1_DATABASE_ID
+
+[triggers]
+crons = ["*/30 * * * *"] # limpieza de eventos/sesiones viejas
+
+# Secretos (wrangler secret put ...):
+#   TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET, KICK_CLIENT_ID, KICK_CLIENT_SECRET

@@ -1,0 +1,444 @@
+import {
+  API_URL, ROLES, loadData, iconUrl, perkName, normalizeConfig, profilePerks,
+  matchBuyable, shuffle, slug, escapeHtml, newProfile,
+} from './common.js';
+
+const params = new URLSearchParams(location.search);
+const KEY = params.get('key');
+const DEMO = params.has('demo');
+const DEBUG = params.has('debug') || DEMO;
+const ONLY = params.get('only'); // 'roulette' | 'build'
+
+const $ = (id) => document.getElementById(id);
+const state = {
+  data: null,
+  user: null,
+  config: normalizeConfig({}),
+  currentProfileId: null,
+  role: 'survivor',
+  vote: null, // { options, votes: Map, endsAt, profile }
+  spinning: false,
+  build: [],
+};
+
+// ---------- arranque ----------
+
+async function main() {
+  if (ONLY === 'build') $('roulette').remove();
+  if (ONLY === 'roulette') $('build').remove();
+  if (DEBUG) $('tester').hidden = false;
+
+  state.data = await loadData();
+  if (DEMO) {
+    const p = newProfile('demo');
+    p.characters = state.data.characters.map((c) => c.id);
+    p.buyable = state.data.perks.slice(0, 40).map((x) => x.id);
+    state.config = normalizeConfig({ settings: { spinPermission: 'everyone' }, profiles: [p] });
+    state.user = { provider: params.get('kick') ? 'kick' : 'twitch', login: params.get('twitch') || params.get('kick') || '' };
+    status('Modo demo');
+    if (params.get('twitch')) connectTwitch(params.get('twitch'));
+  } else {
+    if (!KEY) return status('Falta ?key= en la URL del overlay. Copiala desde la web de configuración.', true);
+    const info = await fetchConfig();
+    if (!info) return;
+    if (state.user.provider === 'twitch') connectTwitch(state.user.login);
+    else pollKick(info.lastEventId || 0);
+    setInterval(fetchConfig, 30000);
+  }
+  loadBuild();
+  renderBuild();
+}
+
+async function fetchConfig() {
+  try {
+    const r = await fetch(`${API_URL}/api/overlay/${encodeURIComponent(KEY)}`, { cache: 'no-store' });
+    if (r.status === 404) { status('Clave de overlay inválida. Copiá la URL de nuevo desde la web.', true); return null; }
+    if (!r.ok) throw new Error(r.status);
+    const info = await r.json();
+    state.user = info.user;
+    state.config = normalizeConfig(info.config);
+    if (!state.config.profiles.length) status('Todavía no creaste perfiles en la web de configuración.', true);
+    else status('');
+    return info;
+  } catch (e) {
+    status('No se pudo conectar con el servidor, reintentando…', true);
+    return state.user ? { lastEventId: 0 } : null;
+  }
+}
+
+function status(text, warn = false) {
+  const el = $('status');
+  el.textContent = text;
+  el.className = warn ? 'warn' : '';
+  el.hidden = !text || (!DEBUG && !warn);
+}
+
+function log(...a) { if (DEBUG) console.log('[ruleta]', ...a); }
+
+// ---------- chat de Twitch (IRC anónimo) ----------
+
+function parseIrc(line) {
+  const msg = { tags: {}, prefix: '', command: '', params: [] };
+  let rest = line;
+  if (rest.startsWith('@')) {
+    const i = rest.indexOf(' ');
+    for (const kv of rest.slice(1, i).split(';')) {
+      const [k, v = ''] = kv.split('=');
+      msg.tags[k] = v.replace(/\\s/g, ' ').replace(/\\:/g, ';').replace(/\\\\/g, '\\');
+    }
+    rest = rest.slice(i + 1);
+  }
+  if (rest.startsWith(':')) {
+    const i = rest.indexOf(' ');
+    msg.prefix = rest.slice(1, i);
+    rest = rest.slice(i + 1);
+  }
+  const t = rest.indexOf(' :');
+  const head = t >= 0 ? rest.slice(0, t) : rest;
+  const parts = head.split(' ').filter(Boolean);
+  msg.command = parts.shift();
+  msg.params = parts;
+  if (t >= 0) msg.params.push(rest.slice(t + 2));
+  return msg;
+}
+
+function connectTwitch(channel, attempt = 0) {
+  channel = channel.toLowerCase().replace(/^#/, '');
+  const ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+  ws.onopen = () => {
+    ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
+    ws.send('PASS SCHMOOPIIE');
+    ws.send(`NICK justinfan${Math.floor(10000 + Math.random() * 80000)}`);
+    ws.send(`JOIN #${channel}`);
+    attempt = 0;
+    log('Twitch conectado a', channel);
+  };
+  ws.onmessage = (e) => {
+    for (const line of String(e.data).split('\r\n')) {
+      if (!line) continue;
+      if (line.startsWith('PING')) { ws.send(line.replace('PING', 'PONG')); continue; }
+      const m = parseIrc(line);
+      if (m.command === 'RECONNECT') ws.close();
+      if (m.command !== 'PRIVMSG') continue;
+      const tags = m.tags;
+      const badges = tags.badges || '';
+      const user = tags['display-name'] || m.prefix.split('!')[0];
+      const text = m.params[1] || '';
+      const msg = {
+        user,
+        userId: tags['user-id'],
+        text,
+        broadcaster: badges.includes('broadcaster/'),
+        mod: tags.mod === '1' || badges.includes('broadcaster/'),
+      };
+      if (tags.bits && Number(tags.bits) > 0) {
+        onPurchase({ ...msg, text: text.replace(/\b[a-z]+\d+\b/gi, ' '), amount: Number(tags.bits), currency: 'bits' });
+        continue;
+      }
+      if (tags['custom-reward-id']) {
+        const rid = tags['custom-reward-id'];
+        if (rid === state.config.settings.twitchRewardId) {
+          onPurchase({ ...msg, amount: 0, currency: 'points' });
+        } else if (DEBUG) {
+          toast(`Canje con ID de recompensa: <b>${escapeHtml(rid)}</b>`, 'info', 20000);
+        }
+        continue;
+      }
+      onChat(msg);
+    }
+  };
+  ws.onclose = () => {
+    const wait = Math.min(30000, 1000 * 2 ** attempt);
+    log('Twitch desconectado, reintento en', wait);
+    setTimeout(() => connectTwitch(channel, attempt + 1), wait);
+  };
+}
+
+// ---------- eventos de Kick (webhooks vía Worker) ----------
+
+async function pollKick(after) {
+  let last = after;
+  for (;;) {
+    try {
+      const r = await fetch(`${API_URL}/api/overlay/${encodeURIComponent(KEY)}/events?after=${last}`, { cache: 'no-store' });
+      if (r.ok) {
+        const { events } = await r.json();
+        for (const ev of events) {
+          last = Math.max(last, ev.id);
+          handleKickEvent(ev);
+        }
+      }
+    } catch (e) { log('poll error', e); }
+    await sleep(2000);
+  }
+}
+
+function handleKickEvent(ev) {
+  const d = ev.data;
+  log('kick', ev.type, d);
+  if (ev.type === 'chat.message.sent') onChat(d);
+  else if (ev.type === 'kicks.gifted') onPurchase({ ...d, currency: 'kicks' });
+  else if (ev.type === 'channel.reward.redemption.updated') {
+    const want = slug(state.config.settings.kickRewardTitle);
+    if (want && slug(d.rewardTitle) === want) onPurchase({ ...d, amount: 0, currency: 'points' });
+    else if (DEBUG) toast(`Canje de recompensa: <b>${escapeHtml(d.rewardTitle)}</b>`, 'info', 15000);
+  }
+}
+
+// ---------- comandos ----------
+
+const ROLE_WORDS = {
+  killer: 'killer', asesino: 'killer', k: 'killer', kill: 'killer',
+  survivor: 'survivor', superviviente: 'survivor', sobreviviente: 'survivor', surv: 'survivor', s: 'survivor',
+};
+
+function findProfile(name) {
+  const profiles = state.config.profiles;
+  if (name) return profiles.find((p) => slug(p.name) === slug(name)) || null;
+  return profiles.find((p) => p.id === state.config.settings.defaultProfile) || profiles[0] || null;
+}
+
+function currentProfile() {
+  return state.config.profiles.find((p) => p.id === state.currentProfileId) || findProfile(null);
+}
+
+function onChat(msg) {
+  const text = (msg.text || '').trim();
+  let m;
+  if ((m = text.match(/^!dbd(?:roull?ete|roulette|ruleta|rulet[ae])\b\s*(.*)$/i))) {
+    if (state.config.settings.spinPermission !== 'everyone' && !msg.mod) return;
+    const args = m[1].split(/\s+/).filter(Boolean);
+    let role = null, profileName = null;
+    for (const a of args) {
+      const r = ROLE_WORDS[a.toLowerCase()];
+      if (r && !role) role = r; else if (!profileName) profileName = a;
+    }
+    spin(profileName, role, msg.user);
+  } else if ((m = text.match(/^!dbdvot[eo]\s*#?(\d+)/i))) {
+    vote(msg.userId || msg.user, Number(m[1]));
+  } else if (/^!dbd(reset|limpiar)\b/i.test(text)) {
+    if (!msg.mod) return;
+    state.build = [];
+    saveBuild();
+    renderBuild();
+    toast('Build reiniciada', 'info');
+  } else if (/^!dbd(cancel|cancelar)\b/i.test(text)) {
+    if (!msg.mod || !state.vote) return;
+    endVote(true);
+  }
+}
+
+// ---------- ruleta y votación ----------
+
+async function spin(profileName, roleArg, by) {
+  if (state.spinning || state.vote) return;
+  const profile = findProfile(profileName);
+  if (!profile) {
+    toast(profileName ? `No existe el perfil <b>${escapeHtml(profileName)}</b>` : 'No hay perfiles configurados', 'warn');
+    return;
+  }
+  const role = roleArg || profile.role || 'survivor';
+  const inBuild = new Set(state.build.map((b) => b.perkId));
+  let pool = profilePerks(profile, role, state.data).filter((id) => !inBuild.has(id));
+  const count = Math.max(2, Math.min(6, Number(state.config.settings.optionCount) || 4));
+  if (pool.length < 2) {
+    toast(`El perfil <b>${escapeHtml(profile.name)}</b> no tiene perks suficientes de ${ROLES[role].toLowerCase()}`, 'warn');
+    return;
+  }
+  const options = shuffle(pool).slice(0, count);
+  state.currentProfileId = profile.id;
+  state.role = role;
+  state.spinning = true;
+
+  const box = $('roulette');
+  if (!box) { state.spinning = false; return; }
+  box.hidden = false;
+  box.classList.remove('done');
+  $('r-title').textContent = 'Ruleta de perks';
+  $('r-sub').textContent = `Perfil ${profile.name} · ${ROLES[role]}`;
+  $('r-hint').textContent = 'Girando…';
+  $('r-timer-bar').style.transition = 'none';
+  $('r-timer-bar').style.width = '100%';
+
+  const slots = $('slots');
+  slots.innerHTML = '';
+  const reelLen = 18;
+  const reels = options.map((finalId, i) => {
+    const filler = shuffle(pool).slice(0, reelLen - 1);
+    const strip = [...filler, finalId];
+    const el = document.createElement('div');
+    el.className = 'slot';
+    el.innerHTML = `
+      <div class="num">${i + 1}</div>
+      <div class="window"><div class="strip">${strip.map((id) => perkIcon(id)).join('')}</div></div>
+      <div class="name"></div>
+      <div class="bar"><div class="fill"></div><span class="count">0</span></div>`;
+    slots.appendChild(el);
+    return el;
+  });
+
+  await sleep(50);
+  const stops = reels.map((el, i) => new Promise((resolve) => {
+    const strip = el.querySelector('.strip');
+    const dur = 1800 + i * 450;
+    strip.style.transition = `transform ${dur}ms cubic-bezier(.12,.8,.18,1)`;
+    strip.style.transform = `translateY(calc(-${reelLen - 1} * var(--cell)))`;
+    setTimeout(() => {
+      el.classList.add('stopped');
+      el.querySelector('.name').textContent = perkName(state.data.perkById[options[i]]);
+      resolve();
+    }, dur + 50);
+  }));
+  await Promise.all(stops);
+
+  state.spinning = false;
+  const secs = Math.max(10, Number(state.config.settings.voteSeconds) || 45);
+  state.vote = { options, votes: new Map(), endsAt: Date.now() + secs * 1000, profile, by };
+  $('r-title').textContent = '¡Votá tu perk!';
+  $('r-hint').innerHTML = `Escribí <b>!dbdVote 1</b> a <b>!dbdVote ${options.length}</b> en el chat`;
+  const bar = $('r-timer-bar');
+  bar.style.transition = 'none';
+  bar.style.width = '100%';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    bar.style.transition = `width ${secs}s linear`;
+    bar.style.width = '0%';
+  }));
+  state.vote.timer = setTimeout(() => endVote(false), secs * 1000);
+}
+
+function vote(voter, n) {
+  const v = state.vote;
+  if (!v || !voter || n < 1 || n > v.options.length) return;
+  v.votes.set(String(voter), n - 1);
+  renderVotes();
+}
+
+function tally(v = state.vote) {
+  const counts = v.options.map(() => 0);
+  for (const i of v.votes.values()) counts[i]++;
+  return counts;
+}
+
+function renderVotes() {
+  const counts = tally();
+  const total = counts.reduce((a, b) => a + b, 0) || 1;
+  [...$('slots').children].forEach((el, i) => {
+    el.querySelector('.fill').style.width = `${(counts[i] / total) * 100}%`;
+    el.querySelector('.count').textContent = counts[i];
+  });
+}
+
+function endVote(cancelled) {
+  const v = state.vote;
+  if (!v) return;
+  clearTimeout(v.timer);
+  state.vote = null;
+  const box = $('roulette');
+  if (cancelled) {
+    box.hidden = true;
+    toast('Ruleta cancelada', 'info');
+    return;
+  }
+  const counts = tally(v);
+  const max = Math.max(...counts);
+  const tied = counts.map((c, i) => (c === max ? i : -1)).filter((i) => i >= 0);
+  const win = tied[Math.floor(Math.random() * tied.length)];
+  const perkId = v.options[win];
+  [...$('slots').children].forEach((el, i) => el.classList.toggle(i === win ? 'winner' : 'loser', true));
+  box.classList.add('done');
+  $('r-timer-bar').style.transition = 'width .4s';
+  $('r-timer-bar').style.width = '0%';
+  $('r-title').textContent = `Ganó: ${perkName(state.data.perkById[perkId])}`;
+  $('r-hint').textContent = max ? `${max} voto${max === 1 ? '' : 's'}${tied.length > 1 ? ' (desempate al azar)' : ''}` : 'Nadie votó: elegida al azar';
+  addToBuild({ perkId, how: 'vote' });
+  setTimeout(() => { if (!state.vote && !state.spinning) box.hidden = true; }, 9000);
+}
+
+// ---------- compras (Bits, Kicks, puntos de canal) ----------
+
+const CURRENCY = { bits: 'Bits', kicks: 'Kicks', points: 'puntos de canal' };
+
+function onPurchase(p) {
+  const profile = currentProfile();
+  if (!profile || !(profile.buyable || []).length) return;
+  const text = (p.text || '').replace(/^!dbd(buy|comprar)\b/i, '');
+  const perkId = matchBuyable(text, profile, state.data);
+  if (!perkId) {
+    if (/!dbd(buy|comprar)/i.test(p.text || '')) toast(`${escapeHtml(p.user)}: no encontré esa perk en las comprables`, 'warn');
+    return;
+  }
+  const cost = p.currency === 'bits' ? Number(profile.bitsCost) || 0 : p.currency === 'kicks' ? Number(profile.kicksCost) || 0 : 0;
+  if (p.amount < cost) {
+    toast(`${escapeHtml(p.user)}: hacen falta ${cost} ${CURRENCY[p.currency]} para comprar una perk`, 'warn');
+    return;
+  }
+  const perk = state.data.perkById[perkId];
+  toast(`${perkIcon(perkId)}<div><b>${escapeHtml(p.user)}</b> compró <b>${escapeHtml(perkName(perk))}</b><small>${p.amount ? `${p.amount} ` : ''}${CURRENCY[p.currency]}</small></div>`, 'buy', 9000);
+  addToBuild({ perkId, how: p.currency, by: p.user });
+}
+
+// ---------- build ----------
+
+function buildKey() { return `ruleta-dbd:build:${KEY || 'demo'}`; }
+
+function loadBuild() {
+  try { state.build = JSON.parse(localStorage.getItem(buildKey()) || '[]'); } catch { state.build = []; }
+}
+
+function saveBuild() { localStorage.setItem(buildKey(), JSON.stringify(state.build)); }
+
+function addToBuild(item) {
+  const size = Math.max(1, Number(state.config.settings.buildSize) || 4);
+  state.build = state.build.filter((b) => b.perkId !== item.perkId);
+  state.build.push(item);
+  while (state.build.length > size) state.build.shift();
+  saveBuild();
+  renderBuild(item.perkId);
+}
+
+function renderBuild(flash) {
+  const box = $('build');
+  if (!box) return;
+  box.hidden = state.config.settings.showBuild === false || !state.build.length;
+  $('build-slots').innerHTML = state.build.map((b) => {
+    const p = state.data.perkById[b.perkId];
+    const tag = b.how === 'vote' ? 'Votada' : `Comprada${b.by ? ` · ${escapeHtml(b.by)}` : ''}`;
+    return `<div class="b-slot ${b.how !== 'vote' ? 'bought' : ''} ${b.perkId === flash ? 'flash' : ''}">
+      ${perkIcon(b.perkId)}<div class="b-name">${escapeHtml(perkName(p))}</div><div class="b-tag">${tag}</div></div>`;
+  }).join('');
+}
+
+// ---------- utilidades de UI ----------
+
+function perkIcon(id) {
+  const p = state.data.perkById[id];
+  const url = iconUrl(p);
+  return `<div class="perk"><div class="diamond"></div>${url ? `<img src="${url}" alt="">` : `<span class="noicon">${escapeHtml((perkName(p) || '?')[0])}</span>`}</div>`;
+}
+
+function toast(html, kind = 'info', ms = 6000) {
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`;
+  el.innerHTML = html;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.classList.add('out'), ms);
+  setTimeout(() => el.remove(), ms + 600);
+}
+
+function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+// Probador manual (?debug=1 o ?demo=1)
+$('tester').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const user = $('tester-user').value || 'tester';
+  const text = $('tester-text').value;
+  const amount = Number($('tester-amount').value || 0);
+  if (amount > 0) onPurchase({ user, text, amount, currency: state.user?.provider === 'kick' ? 'kicks' : 'bits' });
+  else onChat({ user, userId: user, text, mod: true, broadcaster: true });
+  $('tester-text').value = '';
+});
+
+// Para pruebas automáticas.
+window.__ruleta = { state, onChat, onPurchase, endVote };
+
+main().catch((e) => { console.error(e); status(`Error: ${e.message}`, true); });
