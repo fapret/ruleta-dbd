@@ -79,46 +79,53 @@ for (const [key, p] of toEntries(perksRaw)) {
   });
 }
 
-// Descubrir dónde se sirven las imágenes.
-const sample = perks.find((p) => p.image)?.image || '';
-const base = sample.split('/').pop();
-const candidates = [
-  (img) => `https://dbd.tricky.lol/dbdassets/perks/${img.split('/').pop()}`,
-  (img) => `https://dbd.tricky.lol/dbdassets/${img}`,
-  (img) => `https://dbd.tricky.lol/${img}`,
-  (img) => `https://dbd.tricky.lol/dbdassets/perks/${img.split('/').slice(-2).join('/')}`,
-];
+// Íconos: se prueban varias fuentes y se usa la primera que responda con una imagen.
+const fileOf = (img) => img.split('/').pop().replace(/\.png$/i, '');
+const ucfirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const WIKI = 'https://deadbydaylight.wiki.gg/wiki/Special:FilePath/';
+const SOURCES = {
+  perk: [
+    (img) => `https://dbd.tricky.lol/dbdassets/perks/${fileOf(img)}.png`,
+    (img) => `${WIKI}${ucfirst(fileOf(img))}.png`,
+  ],
+  char: [
+    (img) => `https://dbd.tricky.lol/dbdassets/charportraits/${fileOf(img)}.png`,
+    (img) => `${WIKI}${ucfirst(fileOf(img))}.png`,
+  ],
+};
 const probe = [];
-let imgUrl = null;
-for (const fn of candidates) {
-  const url = fn(sample);
-  const r = await fetch(url, { headers: UA }).catch(() => null);
-  const ok = r && r.ok && (r.headers.get('content-type') || '').startsWith('image');
-  probe.push({ url, status: r?.status, type: r?.headers.get('content-type') });
-  if (ok && !imgUrl) imgUrl = fn;
+async function fetchImage(url) {
+  const r = await fetch(url, { headers: UA, redirect: 'follow' }).catch(() => null);
+  const type = r?.headers.get('content-type') || '';
+  probe.push({ url, status: r?.status ?? 0, type });
+  if (!r || !r.ok || !type.startsWith('image')) return null;
+  return Buffer.from(await r.arrayBuffer());
 }
+
+let nuevos = 0, faltan = 0;
+const all = [...perks.map((p) => ['perk', p]), ...characters.map((c) => ['char', c])];
+const order = { perk: [0, 1], char: [0, 1] }; // la fuente que funcionó pasa primero
+for (const [kind, item] of all) {
+  if (!item.image) continue;
+  const file = `${kind}-${item.id.replace(/[^a-zA-Z0-9_-]/g, '_')}.png`;
+  const dest = path.join(OUT, 'icons', file);
+  if (!existsSync(dest)) {
+    let buf = null;
+    for (const i of order[kind]) {
+      buf = await fetchImage(SOURCES[kind][i](item.image));
+      if (buf) { order[kind] = [i, ...order[kind].filter((x) => x !== i)]; break; }
+    }
+    if (!buf) { faltan++; continue; }
+    await writeFile(dest, buf);
+    nuevos++;
+  }
+  item.icon = `icons/${file}`;
+}
+console.log(`iconos nuevos: ${nuevos}, sin ícono: ${faltan}`);
+await writeFile(`${RAW}/probe.json`, JSON.stringify(probe.slice(0, 40), null, 1));
 const apiIndex = await tryText('https://dbd.tricky.lol/api/');
-await writeFile(`${RAW}/probe.json`, JSON.stringify({ sample, base, probe, apiIndexStatus: apiIndex.status }, null, 1));
 if (apiIndex.text) await writeFile(`${RAW}/api-index.html`, apiIndex.text);
 
-// Descargar iconos (solo los que faltan).
-if (imgUrl) {
-  let n = 0;
-  const all = [...perks.map((p) => ['perk', p]), ...characters.map((c) => ['char', c])];
-  for (const [kind, item] of all) {
-    if (!item.image) continue;
-    const file = `${kind}-${item.id.replace(/[^a-zA-Z0-9_-]/g, '_')}.png`;
-    const dest = path.join(OUT, 'icons', file);
-    if (!existsSync(dest)) {
-      const r = await fetch(imgUrl(item.image), { headers: UA }).catch(() => null);
-      if (!r || !r.ok) { item.icon = null; continue; }
-      await writeFile(dest, Buffer.from(await r.arrayBuffer()));
-      n++;
-    }
-    item.icon = `icons/${file}`;
-  }
-  console.log('iconos nuevos:', n);
-}
 for (const x of [...perks, ...characters]) delete x.image;
 
 perks.sort((a, b) => a.name.localeCompare(b.name));
