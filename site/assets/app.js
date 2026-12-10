@@ -1,7 +1,7 @@
 import {
   API_URL, loadData, iconUrl, perkName, charName, newProfile, normalizeConfig,
   profilePerks, perkState, normText, escapeHtml,
-} from './common.js';
+} from './common.js?v=__V__';
 
 const $ = (id) => document.getElementById(id);
 const TOKEN_KEY = 'ruleta-dbd:session';

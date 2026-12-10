@@ -6,7 +6,7 @@ export const ROLES = { survivor: 'Superviviente', killer: 'Asesino' };
 
 let dataPromise = null;
 export function loadData() {
-  dataPromise ||= fetch(new URL('../data/dbd.json', import.meta.url)).then((r) => {
+  dataPromise ||= fetch(new URL('../data/dbd.json?v=__V__', import.meta.url)).then((r) => {
     if (!r.ok) throw new Error('No se pudieron cargar los datos de DBD');
     return r.json();
   }).then((d) => {

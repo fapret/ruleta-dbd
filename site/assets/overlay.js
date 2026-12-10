@@ -1,7 +1,7 @@
 import {
   API_URL, ROLES, loadData, iconUrl, perkName, normalizeConfig, profilePerks,
   matchBuyable, shuffle, slug, escapeHtml, newProfile,
-} from './common.js';
+} from './common.js?v=__V__';
 
 const params = new URLSearchParams(location.search);
 const KEY = params.get('key');
