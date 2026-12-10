@@ -134,7 +134,8 @@ async function resolveUrl(kind, img, item) {
   const exact = imageIndex.get(`${base}.png`.toLowerCase());
   if (exact) return exact;
   if (kind === 'perk') {
-    for (const k of [base.replace(/^iconperks_?/i, ''), item.name, item.id]) {
+    const n = item.name.replace(/&/g, 'and');
+    for (const k of [base.replace(/^iconperks_?/i, ''), item.name, item.id, n, n.replace(/^(hex|boon|scourge hook|invocation):\s*/i, ''), n.replace(/l+/gi, 'l')]) {
       const u = fuzzyIndex.get(squash(k));
       if (u) return u;
     }
