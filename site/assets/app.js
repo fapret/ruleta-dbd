@@ -171,8 +171,6 @@ const SETTINGS = [
   ['s-count', 'optionCount', 'number'],
   ['s-build', 'buildSize', 'number'],
   ['s-showbuild', 'showBuild', 'checked'],
-  ['s-twitch-reward', 'twitchRewardId', 'value'],
-  ['s-kick-reward', 'kickRewardTitle', 'value'],
   ['s-notice-title', 'noticeTitle', 'value'],
 ];
 
@@ -190,44 +188,43 @@ function renderSettings() {
 
 // ---------- recompensas de puntos de canal (opcional) ----------
 
-const REWARD_FIELD = { twitch: ['twitchRewardId', 's-twitch-reward', 'id'], kick: ['kickRewardTitle', 's-kick-reward', 'title'] };
+const REWARD_FIELD = { twitch: ['twitchRewardId', 'id'], kick: ['kickRewardTitle', 'title'] };
 
 function renderRewards() {
   for (const prov of ['twitch', 'kick']) {
     const sel = $(`rw-${prov}`);
     const msg = $(`rw-${prov}-msg`);
     const cache = st.rewards[prov];
-    const [key, , by] = REWARD_FIELD[prov];
+    const [key, by] = REWARD_FIELD[prov];
     const current = st.config.settings[key] || '';
-    msg.textContent = '';
-    if (!cache) {
-      msg.textContent = prov === 'twitch'
-        ? 'Opcional: al cargarlas, Twitch te pide permiso para leer tus recompensas. También podés pegar el ID a mano abajo.'
-        : 'Opcional: también podés escribir el título a mano abajo.';
-      continue;
-    }
-    if (!Array.isArray(cache.list)) { msg.textContent = cache.list?.error || 'No se pudieron leer las recompensas.'; continue; }
-    if (!cache.list.length) { msg.textContent = 'No tenés recompensas creadas. Creá una que pida texto al espectador.'; continue; }
-    sel.innerHTML = '<option value="">Elegí una recompensa…</option>' + cache.list.map((r) => {
-      const v = r[by];
+    const list = Array.isArray(cache?.list) ? cache.list : [];
+    const opts = ['<option value="">Ninguna (sin compras con puntos)</option>'];
+    for (const r of list) {
       const extra = [`${r.cost} pts`, r.input ? '' : 'no pide texto', r.enabled ? '' : 'desactivada'].filter(Boolean).join(' · ');
-      return `<option value="${escapeHtml(v)}" ${v === current ? 'selected' : ''}>${escapeHtml(r.title)} (${extra})</option>`;
-    }).join('');
-    const picked = cache.list.find((r) => r[by] === current);
-    if (picked && !picked.input) msg.textContent = 'Esta recompensa no pide texto: el chat no va a poder escribir qué perk quiere.';
+      opts.push(`<option value="${escapeHtml(r[by])}" ${r[by] === current ? 'selected' : ''}>${escapeHtml(r.title)} (${extra})</option>`);
+    }
+    // Valor guardado que no está en la lista (por ejemplo, antes de cargar las recompensas).
+    if (current && !list.some((r) => r[by] === current)) {
+      opts.push(`<option value="${escapeHtml(current)}" selected>${escapeHtml(prov === 'kick' ? current : 'Recompensa guardada')} (actual)</option>`);
+    }
+    sel.innerHTML = opts.join('');
+    let text = '';
+    if (!cache) text = 'Tocá "Cargar mis recompensas" para elegir la recompensa que el chat usa para comprar perks.';
+    else if (!Array.isArray(cache.list)) text = cache.list?.error || 'No se pudieron leer las recompensas.';
+    else if (!list.length) text = 'No tenés recompensas creadas. Creá una que pida texto al espectador y volvé a cargarlas.';
+    const picked = list.find((r) => r[by] === current);
+    if (picked && !picked.input) text = 'Esta recompensa no pide texto: el chat no va a poder escribir qué perk quiere.';
+    msg.textContent = text;
   }
 }
 
-document.querySelectorAll('[id^="rw-"]').forEach((sel) => {
-  if (sel.tagName !== 'SELECT') return;
+document.querySelectorAll('select[id^="rw-"]').forEach((sel) => {
   sel.onchange = () => {
     const prov = sel.id.slice(3);
-    const [key, inputId, by] = REWARD_FIELD[prov];
+    const [key, by] = REWARD_FIELD[prov];
+    st.config.settings[key] = sel.value;
     const r = (st.rewards[prov]?.list || []).find((x) => x[by] === sel.value);
-    if (!r) return;
-    st.config.settings[key] = r[by];
-    $(inputId).value = r[by];
-    if (!st.config.settings.noticeTitle) { st.config.settings.noticeTitle = r.title; $('s-notice-title').value = r.title; }
+    if (r && !st.config.settings.noticeTitle) { st.config.settings.noticeTitle = r.title; $('s-notice-title').value = r.title; }
     markDirty();
     renderRewards();
   };
