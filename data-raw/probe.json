@@ -1,27 +1,202 @@
-{
- "sample": "/Game/UI/UMGAssets/Icons/Perks/DLC3/iconPerks_aceInTheHole",
- "base": "iconPerks_aceInTheHole",
- "probe": [
-  {
-   "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_aceInTheHole",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
-  },
-  {
-   "url": "https://dbd.tricky.lol/dbdassets//Game/UI/UMGAssets/Icons/Perks/DLC3/iconPerks_aceInTheHole",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
-  },
-  {
-   "url": "https://dbd.tricky.lol//Game/UI/UMGAssets/Icons/Perks/DLC3/iconPerks_aceInTheHole",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
-  },
-  {
-   "url": "https://dbd.tricky.lol/dbdassets/perks/DLC3/iconPerks_aceInTheHole",
-   "status": 403,
-   "type": "text/html; charset=UTF-8"
-  }
- ],
- "apiIndexStatus": 200
-}
+[
+ {
+  "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_aceInTheHole.png",
+  "status": 403,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_aceInTheHole.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_adrenaline.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_aftercare.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_agitation.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_alert.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_anyMeansNecessary.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_autodidact.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_babySitter.png",
+  "status": 404,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_babySitter.png",
+  "status": 403,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_balancedLanding.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_bamboozle.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_BBQAndChili.png",
+  "status": 404,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_BBQAndChili.png",
+  "status": 403,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_BeastOfPrey.png",
+  "status": 404,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_BeastOfPrey.png",
+  "status": 403,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_betterTogether.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_bitterMurmur.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_bloodEcho.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_bloodhound.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_bloodPact.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_bloodWarden.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_boilOver.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_bond.png",
+  "status": 200,
+  "type": "image/png"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_BoonDestroyer.png",
+  "status": 429,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_BoonDestroyer.png",
+  "status": 403,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_borrowedTime.png",
+  "status": 429,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_borrowedTime.png",
+  "status": 403,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_botanyKnowledge.png",
+  "status": 429,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_botanyKnowledge.png",
+  "status": 403,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_breakdown.png",
+  "status": 429,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_breakdown.png",
+  "status": 403,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_breakout.png",
+  "status": 429,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_breakout.png",
+  "status": 403,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_brutalStrength.png",
+  "status": 429,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_brutalStrength.png",
+  "status": 403,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_buckleUp.png",
+  "status": 429,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_buckleUp.png",
+  "status": 403,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://deadbydaylight.wiki.gg/wiki/Special:FilePath/IconPerks_builtToLast.png",
+  "status": 429,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://dbd.tricky.lol/dbdassets/perks/iconPerks_builtToLast.png",
+  "status": 403,
+  "type": "text/html; charset=UTF-8"
+ }
+]
