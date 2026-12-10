@@ -411,7 +411,7 @@ function onPurchase(p) {
   const said = (p.text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   const s = state.config.settings;
   const fromKick = p.currency === 'kicks' || p.rewardId !== undefined;
-  const title = p.rewardTitle || (fromKick ? s.kickRewardTitle : s.twitchRewardTitle) || s.kickRewardTitle || s.twitchRewardTitle || 'Compra de perk';
+  const title = (fromKick ? s.kickNoticeTitle : s.twitchRewardTitle) || 'Compra de perk';
   toast(`${perkIcon(perkId)}<div><span class="t-title">${escapeHtml(title)}</span><b>${escapeHtml(p.user)}</b> compró <b>${escapeHtml(perkName(perk))}</b><small>${p.amount ? `${p.amount} ` : ''}${CURRENCY[p.currency]}</small>${said ? `<q>${escapeHtml(said)}</q>` : ''}</div>`, 'buy', said ? 12000 : 9000);
   addToBuild({ perkId, how: p.currency, by: p.user });
 }

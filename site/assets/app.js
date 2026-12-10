@@ -172,6 +172,7 @@ const SETTINGS = [
   ['s-twitch-reward', 'twitchRewardId', 'value'],
   ['s-twitch-reward-title', 'twitchRewardTitle', 'value'],
   ['s-kick-reward', 'kickRewardTitle', 'value'],
+  ['s-kick-notice-title', 'kickNoticeTitle', 'value'],
 ];
 
 function renderSettings() {

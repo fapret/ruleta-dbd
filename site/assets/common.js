@@ -55,6 +55,7 @@ export function defaultConfig() {
       twitchRewardId: '',
       twitchRewardTitle: '',
       kickRewardTitle: '',
+      kickNoticeTitle: '',
       showBuild: true,
       buildSize: 4,
     },
