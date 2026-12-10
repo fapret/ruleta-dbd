@@ -63,6 +63,7 @@ async function main() {
   try {
     const [me, data] = await Promise.all([api('/api/me'), loadData()]);
     st.me = me.user;
+    st.accounts = me.accounts?.length ? me.accounts : [me.user];
     st.overlayKey = me.overlayKey;
     st.config = normalizeConfig(me.config);
     st.data = data;
@@ -71,15 +72,53 @@ async function main() {
     return;
   }
   st.sel = st.config.profiles[0]?.id || null;
+  renderAccounts();
   $('login').hidden = true;
   $('app').hidden = false;
   $('me').hidden = false;
   $('me-avatar').src = st.me.avatar || '';
-  $('me-name').textContent = `${st.me.displayName || st.me.login} · ${st.me.provider === 'kick' ? 'Kick' : 'Twitch'}`;
+  $('me-name').textContent = st.me.displayName || st.me.login;
   renderOverlay();
   renderSettings();
   renderProfiles();
 }
+
+// ---------- cuentas vinculadas ----------
+
+const PROVIDER_NAME = { twitch: 'Twitch', kick: 'Kick' };
+
+function renderAccounts() {
+  const has = new Set(st.accounts.map((a) => a.provider));
+  document.body.classList.toggle('has-twitch', has.has('twitch'));
+  document.body.classList.toggle('has-kick', has.has('kick'));
+  $('accounts').innerHTML = ['twitch', 'kick'].map((p) => {
+    const a = st.accounts.find((x) => x.provider === p);
+    if (a) {
+      const rm = st.accounts.length > 1 ? `<button class="x" data-unlink="${p}" title="Desvincular ${PROVIDER_NAME[p]}">✕</button>` : '';
+      return `<span class="acc ${p}">${PROVIDER_NAME[p]}: ${escapeHtml(a.displayName || a.login)}${rm}</span>`;
+    }
+    return `<button class="acc ${p} link" data-link="${p}">+ Vincular ${PROVIDER_NAME[p]}</button>`;
+  }).join('');
+}
+
+$('accounts').onclick = async (e) => {
+  const link = e.target.closest('[data-link]');
+  const un = e.target.closest('[data-unlink]');
+  try {
+    if (link) {
+      if (st.dirty && !confirm('Tenés cambios sin guardar que se van a perder. ¿Seguir?')) return;
+      st.dirty = false;
+      const { url } = await api(`/api/link/${link.dataset.link}`, { method: 'POST' });
+      location.href = url;
+    } else if (un) {
+      const p = un.dataset.unlink;
+      if (!confirm(`¿Desvincular tu cuenta de ${PROVIDER_NAME[p]}? El overlay va a dejar de leer ese chat.`)) return;
+      await api(`/api/unlink/${p}`, { method: 'POST' });
+      st.accounts = st.accounts.filter((a) => a.provider !== p);
+      renderAccounts();
+    }
+  } catch (err) { alert(err.message); }
+};
 
 // ---------- overlay ----------
 

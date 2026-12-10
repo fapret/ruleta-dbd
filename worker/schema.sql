@@ -42,3 +42,24 @@ CREATE TABLE IF NOT EXISTS overlay_state (
   build TEXT NOT NULL DEFAULT '[]',
   updated_at INTEGER NOT NULL
 );
+
+-- Cuentas de Twitch/Kick vinculadas a un usuario (comparten perfiles).
+CREATE TABLE IF NOT EXISTS links (
+  provider TEXT NOT NULL,
+  provider_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  login TEXT NOT NULL,
+  display_name TEXT,
+  avatar TEXT,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (provider, provider_id)
+);
+CREATE INDEX IF NOT EXISTS links_user ON links(user_id);
+INSERT OR IGNORE INTO links (provider, provider_id, user_id, login, display_name, avatar, created_at)
+  SELECT provider, provider_id, id, login, display_name, avatar, created_at FROM users;
+
+-- Login iniciado desde una sesión para vincular otra plataforma.
+CREATE TABLE IF NOT EXISTS oauth_link (
+  state TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL
+);

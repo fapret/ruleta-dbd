@@ -41,6 +41,8 @@ async function route(request, env, ctx) {
   if (p === '/api/config' && m === 'PUT') return putConfig(request, env);
   if (p === '/api/overlay-key/rotate' && m === 'POST') return rotateKey(request, env);
   if (p === '/api/logout' && m === 'POST') return logout(request, env);
+  if ((r = p.match(/^\/api\/link\/(twitch|kick)$/)) && m === 'POST') return startLink(r[1], request, url, env);
+  if ((r = p.match(/^\/api\/unlink\/(twitch|kick)$/)) && m === 'POST') return unlink(r[1], request, env);
 
   if ((r = p.match(/^\/api\/overlay\/([A-Za-z0-9_-]{10,64})$/)) && m === 'GET') return overlayConfig(r[1], env);
   if ((r = p.match(/^\/api\/overlay\/([A-Za-z0-9_-]{10,64})\/events$/)) && m === 'GET') return overlayEvents(r[1], url, env);
@@ -106,6 +108,10 @@ function callbackUrl(provider, url) {
 // ---------- OAuth ----------
 
 async function authLogin(provider, url, env) {
+  return redirect(await authorizeUrl(provider, url, env));
+}
+
+async function authorizeUrl(provider, url, env, linkUserId = null) {
   const state = randomToken(24);
   let verifier = null;
   const redirectUri = callbackUrl(provider, url);
@@ -141,7 +147,8 @@ async function authLogin(provider, url, env) {
   await env.DB.prepare('INSERT INTO oauth_states (state, provider, verifier, created_at) VALUES (?, ?, ?, ?)')
     .bind(state, provider, verifier, Date.now())
     .run();
-  return redirect(target.toString());
+  if (linkUserId) await env.DB.prepare('INSERT INTO oauth_link (state, user_id) VALUES (?, ?)').bind(state, linkUserId).run();
+  return target.toString();
 }
 
 async function authCallback(provider, url, env, ctx) {
@@ -165,13 +172,32 @@ async function authCallback(provider, url, env, ctx) {
     return siteRedirect(env, { error: `No se pudo iniciar sesión con ${provider}` });
   }
 
-  const userId = `${provider}:${profile.id}`;
   const now = Date.now();
+  const pid = String(profile.id);
+  const linkRow = await env.DB.prepare('SELECT user_id FROM oauth_link WHERE state = ?').bind(state).first();
+  if (linkRow) await env.DB.prepare('DELETE FROM oauth_link WHERE state = ?').bind(state).run();
+  const existing = await env.DB.prepare('SELECT user_id FROM links WHERE provider = ? AND provider_id = ?').bind(provider, pid).first();
+
+  let userId;
+  if (linkRow) {
+    // Vincular esta cuenta al usuario que ya tenía la sesión iniciada.
+    userId = linkRow.user_id;
+    if (existing && existing.user_id !== userId) await absorbUser(existing.user_id, userId, env);
+  } else if (existing) {
+    userId = existing.user_id;
+  } else {
+    userId = `${provider}:${pid}`;
+    await env.DB.prepare(
+      `INSERT OR IGNORE INTO users (id, provider, provider_id, login, display_name, avatar, overlay_key, config, created_at, updated_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, '{}', ?8, ?8)`
+    ).bind(userId, provider, pid, profile.login, profile.displayName, profile.avatar, randomToken(18), now).run();
+  }
   await env.DB.prepare(
-    `INSERT INTO users (id, provider, provider_id, login, display_name, avatar, overlay_key, config, created_at, updated_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, '{}', ?8, ?8)
-     ON CONFLICT(id) DO UPDATE SET login = ?4, display_name = ?5, avatar = ?6, updated_at = ?8`
-  ).bind(userId, provider, String(profile.id), profile.login, profile.displayName, profile.avatar, randomToken(18), now).run();
+    `INSERT INTO links (provider, provider_id, user_id, login, display_name, avatar, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+     ON CONFLICT(provider, provider_id) DO UPDATE SET user_id = ?3, login = ?4, display_name = ?5, avatar = ?6`
+  ).bind(provider, pid, userId, profile.login, profile.displayName, profile.avatar, now).run();
+  await env.DB.prepare('UPDATE users SET updated_at = ? WHERE id = ?').bind(now, userId).run();
+  if (linkRow) return siteRedirect(env, { linked: provider });
 
   const token = randomToken(32);
   await env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
@@ -246,6 +272,55 @@ async function kickSubscribe(auth) {
   console.log('kick subscribe', res.status, await res.text());
 }
 
+// Pasa las cuentas de otro usuario a este y suma sus perfiles (renombrando si se repite el nombre).
+async function absorbUser(fromId, toId, env) {
+  const [from, to] = await Promise.all([
+    env.DB.prepare('SELECT config FROM users WHERE id = ?').bind(fromId).first(),
+    env.DB.prepare('SELECT config FROM users WHERE id = ?').bind(toId).first(),
+  ]);
+  const toCfg = JSON.parse(to?.config || '{}');
+  const stmts = [
+    env.DB.prepare('UPDATE links SET user_id = ? WHERE user_id = ?').bind(toId, fromId),
+    env.DB.prepare('UPDATE events SET user_id = ? WHERE user_id = ?').bind(toId, fromId),
+    env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(fromId),
+    env.DB.prepare('DELETE FROM overlay_state WHERE user_id = ?').bind(fromId),
+    env.DB.prepare('DELETE FROM users WHERE id = ?').bind(fromId),
+  ];
+  const fromCfg = JSON.parse(from?.config || '{}');
+  if ((fromCfg.profiles || []).length) {
+    const merged = toCfg.profiles?.length ? toCfg : { ...fromCfg, profiles: [] };
+    const names = new Set(merged.profiles.map((p) => String(p.name).toLowerCase()));
+    for (const p of fromCfg.profiles) {
+      let name = p.name, i = 2;
+      while (names.has(String(name).toLowerCase())) name = `${p.name}${i++}`;
+      names.add(name.toLowerCase());
+      merged.profiles.push({ ...p, name });
+    }
+    stmts.unshift(env.DB.prepare('UPDATE users SET config = ? WHERE id = ?').bind(JSON.stringify(merged), toId));
+  }
+  await env.DB.batch(stmts);
+}
+
+async function startLink(provider, request, url, env) {
+  const u = await requireUser(request, env);
+  return json({ url: await authorizeUrl(provider, url, env, u.id) });
+}
+
+async function unlink(provider, request, env) {
+  const u = await requireUser(request, env);
+  const { results } = await env.DB.prepare('SELECT provider FROM links WHERE user_id = ?').bind(u.id).all();
+  if (results.length < 2) throw httpError(400, 'No podés desvincular tu única cuenta');
+  await env.DB.prepare('DELETE FROM links WHERE user_id = ? AND provider = ?').bind(u.id, provider).run();
+  return json({ ok: true });
+}
+
+async function accountsOf(userId, env) {
+  const { results } = await env.DB.prepare(
+    'SELECT provider, provider_id, login, display_name, avatar FROM links WHERE user_id = ? ORDER BY created_at'
+  ).bind(userId).all();
+  return results.map((l) => ({ provider: l.provider, providerId: l.provider_id, login: l.login, displayName: l.display_name, avatar: l.avatar }));
+}
+
 // ---------- sesión y configuración ----------
 
 async function requireUser(request, env) {
@@ -273,7 +348,7 @@ function publicUser(u) {
 
 async function getMe(request, env) {
   const u = await requireUser(request, env);
-  return json({ user: publicUser(u), overlayKey: u.overlay_key, config: JSON.parse(u.config || '{}') });
+  return json({ user: publicUser(u), accounts: await accountsOf(u.id, env), overlayKey: u.overlay_key, config: JSON.parse(u.config || '{}') });
 }
 
 async function putConfig(request, env) {
@@ -313,7 +388,7 @@ async function overlayConfig(key, env) {
   const u = await overlayUser(key, env);
   const last = await env.DB.prepare('SELECT MAX(id) AS id FROM events WHERE user_id = ?').bind(u.id).first();
   return json(
-    { user: publicUser(u), config: JSON.parse(u.config || '{}'), lastEventId: last?.id || 0 },
+    { user: publicUser(u), accounts: await accountsOf(u.id, env), config: JSON.parse(u.config || '{}'), lastEventId: last?.id || 0 },
     200,
     { 'Cache-Control': 'no-store' }
   );
@@ -435,8 +510,9 @@ async function kickWebhook(request, env) {
   }
   if (!payload) return json({ ok: true });
 
-  const u = await env.DB.prepare('SELECT id FROM users WHERE id = ?').bind(`kick:${broadcasterId}`).first();
-  if (!u) return json({ ok: true });
+  const link = await env.DB.prepare("SELECT user_id FROM links WHERE provider = 'kick' AND provider_id = ?").bind(String(broadcasterId)).first();
+  if (!link) return json({ ok: true });
+  const u = { id: link.user_id };
 
   // Un canje de recompensa puede llegar como "pending" y después "accepted": lo guardamos una sola vez.
   const dedupe = type === 'channel.reward.redemption.updated' ? `redemption:${payload.redemptionId}` : messageId;

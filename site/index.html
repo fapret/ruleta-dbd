@@ -14,6 +14,7 @@
     <div id="me" class="me" hidden>
       <img id="me-avatar" alt="">
       <span id="me-name"></span>
+      <span id="accounts" class="accounts"></span>
       <button id="logout" class="ghost">Salir</button>
     </div>
   </header>
@@ -45,7 +46,8 @@
           <li><code>!dbdRoullete</code>: gira la ruleta con el perfil por defecto.</li>
           <li><code>!dbdRoullete fapret</code>: usa el perfil <i>fapret</i>. Podés agregar <code>killer</code> o <code>survivor</code> para cambiar el rol.</li>
           <li><code>!dbdVote 1</code> … <code>!dbdVote 4</code>: votar (cada persona puede cambiar su voto).</li>
-          <li><code>!dbdBuy nombre de la perk</code> junto con Bits (Twitch) o Kicks (Kick): compra una perk de las habilitadas. En Kick también sirve escribir el nombre en el mensaje del regalo.</li>
+          <li class="only-twitch"><code>Cheer100 !dbdBuy nombre de la perk</code>: compra con Bits una perk de las habilitadas. También se puede con la recompensa de puntos de canal, escribiendo el nombre de la perk.</li>
+          <li class="only-kick">Regalar Kicks con el nombre de la perk en el mensaje (ej. <code>!dbdBuy nombre de la perk</code>): compra una perk de las habilitadas. También se puede con la recompensa del canal.</li>
           <li><code>!dbdReset</code> (mods): vacía la build. <code>!dbdCancel</code> (mods): cancela la votación.</li>
         </ul>
         <p class="muted">¿Querés ubicar la ruleta y la build por separado? En vez de la URL de arriba, agregá estas dos fuentes de Navegador.
@@ -75,14 +77,14 @@
         </label>
         <label class="check"><input id="s-showbuild" type="checkbox"> Mostrar la build en pantalla</label>
         <span></span>
-        <label>Twitch: ID de la recompensa de puntos para comprar perks
+        <label class="only-twitch">Twitch: ID de la recompensa de puntos para comprar perks
           <input id="s-twitch-reward" placeholder="Opcional">
           <small class="muted">Creá una recompensa que pida texto. Para ver su ID abrí <i>Probar</i> y canjeala: el overlay lo muestra.</small>
         </label>
-        <label>Twitch: título de la recompensa (se muestra en el aviso de compra)
+        <label class="only-twitch">Twitch: título de la recompensa (se muestra en el aviso de compra)
           <input id="s-twitch-reward-title" placeholder="Opcional, ej. Comprar perk">
         </label>
-        <label>Kick: título de la recompensa para comprar perks
+        <label class="only-kick">Kick: título de la recompensa para comprar perks
           <input id="s-kick-reward" placeholder="Opcional, ej. Comprar perk">
           <small class="muted">También es el título del aviso cuando alguien compra una perk.</small>
         </label>
@@ -144,10 +146,10 @@
 
         <h3>Compras del chat</h3>
         <div class="grid3">
-          <label>Precio en Bits (Twitch)
+          <label class="only-twitch">Precio en Bits
             <input id="p-bits" type="number" min="1">
           </label>
-          <label>Precio en Kicks (Kick)
+          <label class="only-kick">Precio en Kicks
             <input id="p-kicks" type="number" min="1">
           </label>
         </div>

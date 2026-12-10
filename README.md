@@ -21,6 +21,7 @@ marcando los personajes que tenés (se suman sus perks), agregando o quitando pe
 | `scripts/update-data.mjs` | GitHub Action semanal | Baja perks, personajes (con nombres en español) e íconos de [dbd.tricky.lol](https://dbd.tricky.lol) a `site/data/`. |
 
 - **Twitch:** el overlay se conecta al chat por IRC anónimo (no necesita tokens) y lee los tags de Bits y canjes.
+- **Twitch y Kick a la vez:** desde la web se puede vincular la otra plataforma; comparten perfiles y el overlay lee los dos chats.
 - **Kick:** el Worker se suscribe a los webhooks oficiales `chat.message.sent`, `kicks.gifted` y
   `channel.reward.redemption.updated` cuando el streamer inicia sesión. Guarda solo los comandos `!dbd…`, regalos y canjes en D1,
   y el overlay los consulta cada 2 segundos. Los eventos se borran a los 10 minutos.

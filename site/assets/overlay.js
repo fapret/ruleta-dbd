@@ -45,8 +45,13 @@ async function main() {
     const info = await fetchConfig();
     if (!info) return;
     if (MIRROR) startMirror();
-    else if (state.user.provider === 'twitch') connectTwitch(state.user.login);
-    else pollKick(info.lastEventId || 0);
+    else {
+      // Con Twitch y Kick vinculados se leen los dos chats a la vez.
+      const accounts = info.accounts?.length ? info.accounts : [state.user];
+      const twitch = accounts.find((a) => a.provider === 'twitch');
+      if (twitch) connectTwitch(twitch.login);
+      if (accounts.some((a) => a.provider === 'kick')) pollKick(info.lastEventId || 0);
+    }
     setInterval(fetchConfig, 30000);
   }
   loadBuild();
@@ -405,7 +410,8 @@ function onPurchase(p) {
   const perk = state.data.perkById[perkId];
   const said = (p.text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   const s = state.config.settings;
-  const title = p.rewardTitle || (state.user?.provider === 'kick' ? s.kickRewardTitle : s.twitchRewardTitle) || s.kickRewardTitle || s.twitchRewardTitle || 'Compra de perk';
+  const fromKick = p.currency === 'kicks' || p.rewardId !== undefined;
+  const title = p.rewardTitle || (fromKick ? s.kickRewardTitle : s.twitchRewardTitle) || s.kickRewardTitle || s.twitchRewardTitle || 'Compra de perk';
   toast(`${perkIcon(perkId)}<div><span class="t-title">${escapeHtml(title)}</span><b>${escapeHtml(p.user)}</b> compró <b>${escapeHtml(perkName(perk))}</b><small>${p.amount ? `${p.amount} ` : ''}${CURRENCY[p.currency]}</small>${said ? `<q>${escapeHtml(said)}</q>` : ''}</div>`, 'buy', said ? 12000 : 9000);
   addToBuild({ perkId, how: p.currency, by: p.user });
 }
