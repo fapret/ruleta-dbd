@@ -121,6 +121,7 @@ const SETTINGS = [
   ['s-build', 'buildSize', 'number'],
   ['s-showbuild', 'showBuild', 'checked'],
   ['s-twitch-reward', 'twitchRewardId', 'value'],
+  ['s-twitch-reward-title', 'twitchRewardTitle', 'value'],
   ['s-kick-reward', 'kickRewardTitle', 'value'],
 ];
 

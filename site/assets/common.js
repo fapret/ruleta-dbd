@@ -53,6 +53,7 @@ export function defaultConfig() {
       optionCount: 4,
       defaultProfile: null,
       twitchRewardId: '',
+      twitchRewardTitle: '',
       kickRewardTitle: '',
       showBuild: true,
       buildSize: 4,

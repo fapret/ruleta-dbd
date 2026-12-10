@@ -123,6 +123,7 @@ html, body { margin: 0; background: transparent; color: var(--text); overflow: h
   transition: opacity 0.5s, transform 0.5s;
 }
 .toast small { display: block; color: var(--gold); font-size: 14px; }
+.toast .t-title { display: block; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 2px; }
 .toast q { display: block; margin-top: 4px; font-size: 16px; font-style: italic; color: var(--text); opacity: 0.9; overflow-wrap: anywhere; }
 .toast q::before { content: '“'; }
 .toast q::after { content: '”'; }
