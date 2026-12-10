@@ -35,3 +35,10 @@ CREATE TABLE IF NOT EXISTS events (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS events_user ON events(user_id, id);
+
+-- Build actual del overlay, para sincronizar las fuentes separadas de OBS.
+CREATE TABLE IF NOT EXISTS overlay_state (
+  user_id TEXT PRIMARY KEY,
+  build TEXT NOT NULL DEFAULT '[]',
+  updated_at INTEGER NOT NULL
+);

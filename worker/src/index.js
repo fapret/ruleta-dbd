@@ -44,6 +44,8 @@ async function route(request, env, ctx) {
 
   if ((r = p.match(/^\/api\/overlay\/([A-Za-z0-9_-]{10,64})$/)) && m === 'GET') return overlayConfig(r[1], env);
   if ((r = p.match(/^\/api\/overlay\/([A-Za-z0-9_-]{10,64})\/events$/)) && m === 'GET') return overlayEvents(r[1], url, env);
+  if ((r = p.match(/^\/api\/overlay\/([A-Za-z0-9_-]{10,64})\/build$/)) && m === 'GET') return getBuild(r[1], env);
+  if ((r = p.match(/^\/api\/overlay\/([A-Za-z0-9_-]{10,64})\/build$/)) && m === 'PUT') return putBuild(r[1], request, env);
 
   if (p === '/webhooks/kick' && m === 'POST') return kickWebhook(request, env);
 
@@ -328,6 +330,28 @@ async function overlayEvents(key, url, env) {
     200,
     { 'Cache-Control': 'no-store' }
   );
+}
+
+// Build compartida entre la fuente de la ruleta (escribe) y la de la build (lee).
+async function getBuild(key, env) {
+  const u = await overlayUser(key, env);
+  const row = await env.DB.prepare('SELECT build, updated_at FROM overlay_state WHERE user_id = ?').bind(u.id).first();
+  return json({ build: JSON.parse(row?.build || '[]'), updatedAt: row?.updated_at || 0 }, 200, { 'Cache-Control': 'no-store' });
+}
+
+async function putBuild(key, request, env) {
+  const u = await overlayUser(key, env);
+  const text = await request.text();
+  if (text.length > 8192) throw httpError(413, 'Build demasiado grande');
+  let body;
+  try { body = JSON.parse(text); } catch { throw httpError(400, 'JSON inválido'); }
+  if (!Array.isArray(body.build)) throw httpError(400, 'Falta build');
+  const now = Date.now();
+  await env.DB.prepare(
+    `INSERT INTO overlay_state (user_id, build, updated_at) VALUES (?1, ?2, ?3)
+     ON CONFLICT(user_id) DO UPDATE SET build = ?2, updated_at = ?3`
+  ).bind(u.id, JSON.stringify(body.build.slice(0, 12)), now).run();
+  return json({ ok: true, updatedAt: now });
 }
 
 // ---------- webhooks de Kick ----------

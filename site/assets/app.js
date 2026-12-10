@@ -90,7 +90,17 @@ function overlayUrl() {
 function renderOverlay() {
   $('overlay-url').value = overlayUrl();
   $('preview').href = `${overlayUrl()}&debug=1`;
+  $('url-roulette').value = `${overlayUrl()}&only=roulette`;
+  $('url-build').value = `${overlayUrl()}&only=build`;
 }
+
+document.querySelectorAll('[data-copy]').forEach((b) => {
+  b.onclick = async () => {
+    await navigator.clipboard.writeText($(b.dataset.copy).value);
+    b.textContent = '¡Copiada!';
+    setTimeout(() => (b.textContent = 'Copiar'), 1500);
+  };
+});
 
 $('copy-url').onclick = async () => {
   await navigator.clipboard.writeText(overlayUrl());

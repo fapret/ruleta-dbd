@@ -8,6 +8,8 @@ const KEY = params.get('key');
 const DEMO = params.has('demo');
 const DEBUG = params.has('debug') || DEMO;
 const ONLY = params.get('only'); // 'roulette' | 'build'
+// La fuente only=build no lee el chat: copia la build que guarda la fuente de la ruleta.
+const MIRROR = ONLY === 'build';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -26,7 +28,7 @@ const state = {
 async function main() {
   if (ONLY === 'build') $('roulette').remove();
   if (ONLY === 'roulette') $('build').remove();
-  if (DEBUG) $('tester').hidden = false;
+  if (DEBUG && !MIRROR) $('tester').hidden = false;
 
   state.data = await loadData();
   if (DEMO) {
@@ -36,17 +38,45 @@ async function main() {
     state.config = normalizeConfig({ settings: { spinPermission: 'everyone' }, profiles: [p] });
     state.user = { provider: params.get('kick') ? 'kick' : 'twitch', login: params.get('twitch') || params.get('kick') || '' };
     status('Modo demo');
-    if (params.get('twitch')) connectTwitch(params.get('twitch'));
+    if (MIRROR) startMirror();
+    else if (params.get('twitch')) connectTwitch(params.get('twitch'));
   } else {
     if (!KEY) return status('Falta ?key= en la URL del overlay. Copiala desde la web de configuración.', true);
     const info = await fetchConfig();
     if (!info) return;
-    if (state.user.provider === 'twitch') connectTwitch(state.user.login);
+    if (MIRROR) startMirror();
+    else if (state.user.provider === 'twitch') connectTwitch(state.user.login);
     else pollKick(info.lastEventId || 0);
     setInterval(fetchConfig, 30000);
   }
   loadBuild();
   renderBuild();
+}
+
+function startMirror() {
+  let last = JSON.stringify(state.build);
+  const apply = (json) => {
+    if (!json || json === last) return;
+    const before = new Set(state.build.map((b) => b.perkId));
+    last = json;
+    try { state.build = JSON.parse(json); } catch { return; }
+    localStorage.setItem(buildKey(), json);
+    renderBuild(state.build.find((b) => !before.has(b.perkId))?.perkId);
+  };
+  if (DEMO) {
+    // En la demo no hay servidor: se sincroniza por localStorage (mismo navegador).
+    window.addEventListener('storage', (e) => { if (e.key === buildKey()) apply(e.newValue); });
+    setInterval(() => apply(localStorage.getItem(buildKey())), 1000);
+    return;
+  }
+  const poll = async () => {
+    try {
+      const r = await fetch(`${API_URL}/api/overlay/${encodeURIComponent(KEY)}/build`, { cache: 'no-store' });
+      if (r.ok) apply(JSON.stringify((await r.json()).build));
+    } catch (e) { log('build poll', e); }
+    setTimeout(poll, 1500);
+  };
+  poll();
 }
 
 async function fetchConfig() {
@@ -388,7 +418,17 @@ function loadBuild() {
   try { state.build = JSON.parse(localStorage.getItem(buildKey()) || '[]'); } catch { state.build = []; }
 }
 
-function saveBuild() { localStorage.setItem(buildKey(), JSON.stringify(state.build)); }
+function saveBuild() {
+  localStorage.setItem(buildKey(), JSON.stringify(state.build));
+  // Las fuentes de OBS no siempre comparten almacenamiento: la build también va al servidor.
+  if (KEY && !DEMO) {
+    fetch(`${API_URL}/api/overlay/${encodeURIComponent(KEY)}/build`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ build: state.build }),
+    }).catch((e) => log('build sync', e));
+  }
+}
 
 function addToBuild(item) {
   const size = Math.max(1, Number(state.config.settings.buildSize) || 4);
