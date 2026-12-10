@@ -111,7 +111,7 @@ async function authLogin(provider, url, env) {
   return redirect(await authorizeUrl(provider, url, env));
 }
 
-async function authorizeUrl(provider, url, env, linkUserId = null) {
+async function authorizeUrl(provider, url, env, linkUserId = null, withRewards = false) {
   const state = randomToken(24);
   let verifier = null;
   const redirectUri = callbackUrl(provider, url);
@@ -124,7 +124,7 @@ async function authorizeUrl(provider, url, env, linkUserId = null) {
       client_id: env.TWITCH_CLIENT_ID,
       redirect_uri: redirectUri,
       response_type: 'code',
-      scope: '',
+      scope: withRewards ? 'channel:read:redemptions' : '',
       state,
       force_verify: 'false',
     });
@@ -197,6 +197,12 @@ async function authCallback(provider, url, env, ctx) {
      ON CONFLICT(provider, provider_id) DO UPDATE SET user_id = ?3, login = ?4, display_name = ?5, avatar = ?6`
   ).bind(provider, pid, userId, profile.login, profile.displayName, profile.avatar, now).run();
   await env.DB.prepare('UPDATE users SET updated_at = ? WHERE id = ?').bind(now, userId).run();
+  if (profile.rewards) {
+    await env.DB.prepare(
+      `INSERT INTO rewards_cache (user_id, provider, data, updated_at) VALUES (?1, ?2, ?3, ?4)
+       ON CONFLICT(user_id, provider) DO UPDATE SET data = ?3, updated_at = ?4`
+    ).bind(userId, provider, JSON.stringify(profile.rewards), now).run();
+  }
   if (linkRow) return siteRedirect(env, { linked: provider });
 
   const token = randomToken(32);
@@ -230,7 +236,18 @@ async function twitchProfile(code, redirectUri, env) {
   if (!res.ok) throw new Error(`helix users ${res.status}`);
   const u = (await res.json()).data?.[0];
   if (!u) throw new Error('sin usuario');
-  return { id: u.id, login: u.login, displayName: u.display_name, avatar: u.profile_image_url };
+  const profile = { id: u.id, login: u.login, displayName: u.display_name, avatar: u.profile_image_url };
+  const scopes = Array.isArray(tok.scope) ? tok.scope : String(tok.scope || '').split(' ');
+  if (scopes.includes('channel:read:redemptions')) {
+    const rr = await fetch(`https://api.twitch.tv/helix/channel_points/custom_rewards?broadcaster_id=${u.id}`, {
+      headers: { Authorization: `Bearer ${tok.access_token}`, 'Client-Id': env.TWITCH_CLIENT_ID },
+    });
+    // Solo afiliados y partners tienen puntos de canal: si no, Twitch responde 403.
+    profile.rewards = rr.ok
+      ? ((await rr.json()).data || []).map((r) => ({ id: r.id, title: r.title, cost: r.cost, input: !!r.is_user_input_required, enabled: !!r.is_enabled }))
+      : { error: rr.status === 403 ? 'Tu canal no tiene puntos de canal (hace falta ser afiliado o partner)' : `Twitch respondió ${rr.status}` };
+  }
+  return profile;
 }
 
 async function kickProfile(code, redirectUri, verifier, env, ctx) {
@@ -255,7 +272,12 @@ async function kickProfile(code, redirectUri, verifier, env, ctx) {
   // Suscribirse a los webhooks del canal (chat, Kicks y recompensas).
   ctx.waitUntil(kickSubscribe(auth).catch((e) => console.error('kick subscribe', e)));
 
-  return { id: u.user_id, login: slug, displayName: u.name, avatar: u.profile_picture };
+  const profile = { id: u.user_id, login: slug, displayName: u.name, avatar: u.profile_picture };
+  const rr = await fetch('https://api.kick.com/public/v1/channels/rewards', { headers: auth });
+  if (rr.ok) {
+    profile.rewards = ((await rr.json()).data || []).map((r) => ({ id: r.id, title: r.title, cost: r.cost, input: !!r.is_user_input_required, enabled: !!r.is_enabled }));
+  }
+  return profile;
 }
 
 async function kickSubscribe(auth) {
@@ -282,6 +304,7 @@ async function absorbUser(fromId, toId, env) {
   const stmts = [
     env.DB.prepare('UPDATE links SET user_id = ? WHERE user_id = ?').bind(toId, fromId),
     env.DB.prepare('UPDATE events SET user_id = ? WHERE user_id = ?').bind(toId, fromId),
+    env.DB.prepare('UPDATE OR REPLACE rewards_cache SET user_id = ? WHERE user_id = ?').bind(toId, fromId),
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(fromId),
     env.DB.prepare('DELETE FROM overlay_state WHERE user_id = ?').bind(fromId),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(fromId),
@@ -303,7 +326,8 @@ async function absorbUser(fromId, toId, env) {
 
 async function startLink(provider, request, url, env) {
   const u = await requireUser(request, env);
-  return json({ url: await authorizeUrl(provider, url, env, u.id) });
+  const withRewards = url.searchParams.get('rewards') === '1';
+  return json({ url: await authorizeUrl(provider, url, env, u.id, withRewards) });
 }
 
 async function unlink(provider, request, env) {
@@ -348,7 +372,9 @@ function publicUser(u) {
 
 async function getMe(request, env) {
   const u = await requireUser(request, env);
-  return json({ user: publicUser(u), accounts: await accountsOf(u.id, env), overlayKey: u.overlay_key, config: JSON.parse(u.config || '{}') });
+  const { results } = await env.DB.prepare('SELECT provider, data, updated_at FROM rewards_cache WHERE user_id = ?').bind(u.id).all();
+  const rewards = Object.fromEntries(results.map((r) => [r.provider, { list: JSON.parse(r.data), updatedAt: r.updated_at }]));
+  return json({ user: publicUser(u), accounts: await accountsOf(u.id, env), rewards, overlayKey: u.overlay_key, config: JSON.parse(u.config || '{}') });
 }
 
 async function putConfig(request, env) {

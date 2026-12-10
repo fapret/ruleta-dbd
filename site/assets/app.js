@@ -64,6 +64,7 @@ async function main() {
     const [me, data] = await Promise.all([api('/api/me'), loadData()]);
     st.me = me.user;
     st.accounts = me.accounts?.length ? me.accounts : [me.user];
+    st.rewards = me.rewards || {};
     st.overlayKey = me.overlayKey;
     st.config = normalizeConfig(me.config);
     st.data = data;
@@ -80,6 +81,7 @@ async function main() {
   $('me-name').textContent = st.me.displayName || st.me.login;
   renderOverlay();
   renderSettings();
+  renderRewards();
   renderProfiles();
 }
 
@@ -186,6 +188,64 @@ function renderSettings() {
     };
   }
 }
+
+// ---------- recompensas de puntos de canal (opcional) ----------
+
+const REWARD_FIELD = { twitch: ['twitchRewardId', 's-twitch-reward', 'id'], kick: ['kickRewardTitle', 's-kick-reward', 'title'] };
+const NOTICE_FIELD = { twitch: ['twitchRewardTitle', 's-twitch-reward-title'], kick: ['kickNoticeTitle', 's-kick-notice-title'] };
+
+function renderRewards() {
+  for (const prov of ['twitch', 'kick']) {
+    const sel = $(`rw-${prov}`);
+    const msg = $(`rw-${prov}-msg`);
+    const cache = st.rewards[prov];
+    const [key, , by] = REWARD_FIELD[prov];
+    const current = st.config.settings[key] || '';
+    msg.textContent = '';
+    if (!cache) {
+      msg.textContent = prov === 'twitch'
+        ? 'Opcional: al cargarlas, Twitch te pide permiso para leer tus recompensas. También podés pegar el ID a mano abajo.'
+        : 'Opcional: también podés escribir el título a mano abajo.';
+      continue;
+    }
+    if (!Array.isArray(cache.list)) { msg.textContent = cache.list?.error || 'No se pudieron leer las recompensas.'; continue; }
+    if (!cache.list.length) { msg.textContent = 'No tenés recompensas creadas. Creá una que pida texto al espectador.'; continue; }
+    sel.innerHTML = '<option value="">Elegí una recompensa…</option>' + cache.list.map((r) => {
+      const v = r[by];
+      const extra = [`${r.cost} pts`, r.input ? '' : 'no pide texto', r.enabled ? '' : 'desactivada'].filter(Boolean).join(' · ');
+      return `<option value="${escapeHtml(v)}" ${v === current ? 'selected' : ''}>${escapeHtml(r.title)} (${extra})</option>`;
+    }).join('');
+    const picked = cache.list.find((r) => r[by] === current);
+    if (picked && !picked.input) msg.textContent = 'Esta recompensa no pide texto: el chat no va a poder escribir qué perk quiere.';
+  }
+}
+
+document.querySelectorAll('[id^="rw-"]').forEach((sel) => {
+  if (sel.tagName !== 'SELECT') return;
+  sel.onchange = () => {
+    const prov = sel.id.slice(3);
+    const [key, inputId, by] = REWARD_FIELD[prov];
+    const r = (st.rewards[prov]?.list || []).find((x) => x[by] === sel.value);
+    if (!r) return;
+    st.config.settings[key] = r[by];
+    $(inputId).value = r[by];
+    const [nKey, nInput] = NOTICE_FIELD[prov];
+    if (!st.config.settings[nKey]) { st.config.settings[nKey] = r.title; $(nInput).value = r.title; }
+    markDirty();
+    renderRewards();
+  };
+});
+
+document.querySelectorAll('[data-load-rewards]').forEach((b) => {
+  b.onclick = async () => {
+    if (st.dirty && !confirm('Tenés cambios sin guardar que se van a perder. ¿Seguir?')) return;
+    st.dirty = false;
+    try {
+      const { url } = await api(`/api/link/${b.dataset.loadRewards}?rewards=1`, { method: 'POST' });
+      location.href = url;
+    } catch (e) { alert(e.message); }
+  };
+});
 
 // ---------- perfiles ----------
 

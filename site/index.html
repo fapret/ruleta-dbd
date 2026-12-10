@@ -80,10 +80,17 @@
       </div>
       <div class="platform only-twitch">
         <h3>Twitch</h3>
+        <div class="reward-pick">
+          <label>Recompensa de puntos para comprar perks
+            <select id="rw-twitch"><option value="">Cargá tus recompensas con el botón →</option></select>
+          </label>
+          <button class="ghost" data-load-rewards="twitch">Cargar mis recompensas</button>
+        </div>
+        <p id="rw-twitch-msg" class="muted small"></p>
         <div class="grid2">
         <label>ID de la recompensa de puntos para comprar perks
           <input id="s-twitch-reward" placeholder="Opcional">
-          <small class="muted">Creá una recompensa que pida texto. Para ver su ID abrí <i>Probar</i> y canjeala: el overlay lo muestra.</small>
+          <small class="muted">Se completa al elegir la recompensa arriba. También podés pegarlo a mano: abrí <i>Probar</i> (en Overlay para OBS) y canjeala, el overlay muestra el ID.</small>
         </label>
         <label>Título del aviso de compra
           <input id="s-twitch-reward-title" placeholder="Opcional, ej. ¡Perk comprada!">
@@ -93,6 +100,13 @@
       </div>
       <div class="platform only-kick">
         <h3>Kick</h3>
+        <div class="reward-pick">
+          <label>Recompensa de puntos para comprar perks
+            <select id="rw-kick"><option value="">Cargá tus recompensas con el botón →</option></select>
+          </label>
+          <button class="ghost" data-load-rewards="kick">Cargar mis recompensas</button>
+        </div>
+        <p id="rw-kick-msg" class="muted small"></p>
         <div class="grid2">
         <label>Título de la recompensa para comprar perks
           <input id="s-kick-reward" placeholder="Opcional, ej. Comprar perk">

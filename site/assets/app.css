@@ -75,6 +75,9 @@ label small { font-size: 12px; }
 
 .platform { margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--line); }
 .platform h3 { margin: 12px 0 10px; }
+.reward-pick { display: flex; gap: 10px; align-items: end; }
+.reward-pick label { flex: 1; }
+p.small { font-size: 12px; margin: 6px 0 12px; }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 14px; }
 .tabs button { background: #211d26; border-color: var(--line); }
 .tabs button.on { background: var(--red); border-color: var(--red); }

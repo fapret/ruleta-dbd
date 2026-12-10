@@ -63,3 +63,12 @@ CREATE TABLE IF NOT EXISTS oauth_link (
   state TEXT PRIMARY KEY,
   user_id TEXT NOT NULL
 );
+
+-- Recompensas de puntos de canal (copia para elegirlas desde la web).
+CREATE TABLE IF NOT EXISTS rewards_cache (
+  user_id TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  data TEXT NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, provider)
+);
