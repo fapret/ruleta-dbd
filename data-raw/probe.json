@@ -1,6 +1,6 @@
 {
  "statusCount": {
-  "200": 4
+  "200": 13
  },
  "probe": [
   {
@@ -32,9 +32,17 @@
    "sample": []
   },
   {
+   "search": "Barbecue & Chili",
+   "results": []
+  },
+  {
    "missing": "perk",
    "id": "BBQAndChilli",
    "image": "/Game/UI/UMGAssets/Icons/Perks/Cannibal/iconPerks_BBQAndChili"
+  },
+  {
+   "search": "Hex: Blood Favor",
+   "results": []
   },
   {
    "missing": "perk",
@@ -42,9 +50,19 @@
    "image": "/Game/UI/UMGAssets/Icons/Perks/Yemen/iconPerks_hexBloodFavor"
   },
   {
+   "search": "Lend a Hand",
+   "results": []
+  },
+  {
    "missing": "perk",
    "id": "S53P02",
    "image": "/Game/UI/UMGAssets/Icons/Perks/Sushi/T_UI_iconsPerks_LendaHand"
+  },
+  {
+   "search": "Fruits of Your Labor",
+   "results": [
+    "File:T UI iconsPerks FruitsOfYourLabor.png"
+   ]
   },
   {
    "missing": "perk",
@@ -52,9 +70,21 @@
    "image": "/Game/UI/UMGAssets/Icons/Perks/Udon/T_UI_iconsPerks_FruitsOfYourLabor"
   },
   {
+   "search": "Salvation's Cry",
+   "results": [
+    "File:T UI iconsPerks SalvationsCry.png"
+   ]
+  },
+  {
    "missing": "perk",
    "id": "S54P02",
    "image": "/Game/UI/UMGAssets/Icons/Perks/Udon/T_UI_iconsPerks_SalvationsCry"
+  },
+  {
+   "search": "Boon: Steadfast",
+   "results": [
+    "File:T UI iconsPerks BoonSteadfast.png"
+   ]
   },
   {
    "missing": "perk",
@@ -62,14 +92,34 @@
    "image": "/Game/UI/UMGAssets/Icons/Perks/Udon/T_UI_iconsPerks_BoonSteadfast"
   },
   {
+   "search": "Valkyrie's Rage",
+   "results": []
+  },
+  {
    "missing": "perk",
    "id": "S55P01",
    "image": "/Game/UI/UMGAssets/Icons/Perks/Waffle/T_UI_iconsPerks_ValkyriesRage"
   },
   {
+   "search": "Shared Trauma",
+   "results": [
+    "File:T UI iconsPerks SharedTrauma.png"
+   ]
+  },
+  {
    "missing": "perk",
    "id": "S55P02",
    "image": "/Game/UI/UMGAssets/Icons/Perks/Waffle/T_UI_iconsPerks_SharedTrauma"
+  },
+  {
+   "search": "Best Gift Ever",
+   "results": [
+    "File:T UI iconsPerks BestGiftEver.png",
+    "File:T UI iconsPerks BestGiftEver Map.png",
+    "File:T UI iconsPerks BestGiftEver Toolbox.png",
+    "File:T UI iconsPerks BestGiftEver Vial.png",
+    "File:T UI iconsPerks BestGiftEver Flashlight.png"
+   ]
   },
   {
    "missing": "perk",
