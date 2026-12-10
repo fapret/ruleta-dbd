@@ -66,6 +66,10 @@ export function defaultConfig() {
 export function normalizeConfig(cfg) {
   const base = defaultConfig();
   const out = { settings: { ...base.settings, ...(cfg?.settings || {}) }, profiles: [] };
+  // Antes el título de la recompensa de Kick también era el título del aviso.
+  if (cfg?.settings && cfg.settings.kickNoticeTitle === undefined && cfg.settings.kickRewardTitle) {
+    out.settings.kickNoticeTitle = cfg.settings.kickRewardTitle;
+  }
   for (const p of cfg?.profiles || []) out.profiles.push({ ...newProfile(p.name), ...p });
   return out;
 }

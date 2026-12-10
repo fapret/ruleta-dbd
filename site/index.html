@@ -7,6 +7,20 @@
   <meta name="description" content="Ruleta de perks de Dead by Daylight para tu stream en Twitch o Kick, con votación del chat.">
   <link rel="stylesheet" href="assets/app.css?v=__V__">
   <script src="assets/env.js?v=__V__"></script>
+  <script>
+    // GitHub Pages guarda este HTML en caché hasta 10 min: si hay una versión nueva publicada, recargamos con ella.
+    (function () {
+      var V = '__V__';
+      if (V.indexOf('__') === 0) return;
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.v || j.v === V) return;
+        var u = new URL(location.href);
+        if (u.searchParams.get('v') === j.v) return;
+        u.searchParams.set('v', j.v);
+        location.replace(u.toString());
+      }).catch(function () {});
+    })();
+  </script>
 </head>
 <body>
   <header class="top">

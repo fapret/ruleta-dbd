@@ -33,6 +33,7 @@ jobs:
         run: |
           V="${GITHUB_SHA::8}"
           sed -i "s/__V__/$V/g" site/*.html site/assets/*.js
+          echo "{\"v\":\"$V\"}" > site/version.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
