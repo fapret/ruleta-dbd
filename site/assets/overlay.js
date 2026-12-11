@@ -267,9 +267,10 @@ function onChat(msg) {
   }
 }
 
-// Cambia una perk de la build por otra al azar del mismo perfil y rol.
-// Sin número, cambia la última perk que salió (no necesariamente la del último puesto).
+// Tira la ruleta de nuevo para un puesto de la build: el chat vota y la ganadora lo reemplaza.
+// Sin número, es la última perk que salió (no necesariamente la del último puesto).
 function reroll(position, by) {
+  if (state.spinning || state.vote) return;
   if (!state.build.length) return toast('La build está vacía', 'warn');
   let index;
   if (position === null) {
@@ -282,7 +283,7 @@ function reroll(position, by) {
   if (!profile) return toast('No hay perfiles configurados', 'warn');
   const old = state.build[index];
   const role = state.data.perkById[old.perkId]?.role || state.role;
-  // Respeta las reglas de repetición: toda la build, o solo el grupo de ese puesto.
+  // Respeta las reglas de repetición: toda la build, o solo el grupo de ese puesto. La perk actual tampoco vuelve a salir.
   let others = state.build;
   if (groupMode()) {
     const every = separatorEvery();
@@ -290,26 +291,21 @@ function reroll(position, by) {
     others = state.build.slice(start, start + every);
   }
   const blocked = new Set(others.map((b) => b.perkId));
-  const pool = profilePerks(profile, role, state.data).filter((id) => !blocked.has(id));
-  if (!pool.length) return toast('No quedan perks disponibles para el reroll', 'warn');
-  const perkId = shuffle(pool)[0];
-  state.build[index] = { perkId, how: 'reroll', by, at: Date.now() };
-  saveBuild();
-  renderBuild(index);
-  toast(`${perkIcon(perkId)}<div><span class="t-title">Reroll · puesto ${index + 1}</span><b>${escapeHtml(perkName(state.data.perkById[old.perkId]))}</b> → <b>${escapeHtml(perkName(state.data.perkById[perkId]))}</b></div>`, 'buy', 8000);
+  spin(null, role, by, { profile, blocked, replaceIndex: index, replacing: old.perkId });
 }
 
 // ---------- ruleta y votación ----------
 
-async function spin(profileName, roleArg, by) {
+// opts.replaceIndex: la ganadora reemplaza ese puesto de la build (reroll). opts.blocked: perks a evitar.
+async function spin(profileName, roleArg, by, opts = {}) {
   if (state.spinning || state.vote) return;
-  const profile = findProfile(profileName);
+  const profile = opts.profile || findProfile(profileName);
   if (!profile) {
     toast(profileName ? `No existe el perfil <b>${escapeHtml(profileName)}</b>` : 'No hay perfiles configurados', 'warn');
     return;
   }
   const role = roleArg || profile.role || 'survivor';
-  const blocked = blockedPerks();
+  const blocked = opts.blocked || blockedPerks();
   let pool = profilePerks(profile, role, state.data).filter((id) => !blocked.has(id));
   const count = Math.max(2, Math.min(6, Number(state.config.settings.optionCount) || 4));
   if (pool.length < 2) {
@@ -325,7 +321,8 @@ async function spin(profileName, roleArg, by) {
   if (!box) { state.spinning = false; return; }
   box.hidden = false;
   box.classList.remove('done');
-  $('r-title').textContent = 'Ruleta de perks';
+  const isReroll = opts.replaceIndex !== undefined;
+  $('r-title').textContent = isReroll ? `Reroll del puesto ${opts.replaceIndex + 1}` : 'Ruleta de perks';
   $('r-sub').textContent = `Perfil ${profile.name} · ${ROLES[role]}`;
   $('r-hint').textContent = 'Girando…';
   $('r-timer-bar').style.transition = 'none';
@@ -364,8 +361,8 @@ async function spin(profileName, roleArg, by) {
 
   state.spinning = false;
   const secs = Math.max(10, Number(state.config.settings.voteSeconds) || 45);
-  state.vote = { options, votes: new Map(), endsAt: Date.now() + secs * 1000, profile, by };
-  $('r-title').textContent = '¡Votá tu perk!';
+  state.vote = { options, votes: new Map(), endsAt: Date.now() + secs * 1000, profile, by, replaceIndex: opts.replaceIndex, replacing: opts.replacing };
+  $('r-title').textContent = isReroll ? `¡Votá el reemplazo del puesto ${opts.replaceIndex + 1}!` : '¡Votá tu perk!';
   $('r-hint').innerHTML = `Escribí <b>!dbdVote 1</b> a <b>!dbdVote ${options.length}</b> en el chat`;
   const bar = $('r-timer-bar');
   bar.style.transition = 'none';
@@ -421,7 +418,15 @@ function endVote(cancelled) {
   $('r-timer-bar').style.width = '0%';
   $('r-title').textContent = `Ganó: ${perkName(state.data.perkById[perkId])}`;
   $('r-hint').textContent = max ? `${max} voto${max === 1 ? '' : 's'}${tied.length > 1 ? ' (desempate al azar)' : ''}` : 'Nadie votó: elegida al azar';
-  addToBuild({ perkId, how: 'vote' });
+  const idx = v.replaceIndex;
+  // Reroll: si la perk de ese puesto sigue ahí, se reemplaza; si la build cambió mientras tanto, se agrega.
+  if (idx !== undefined && state.build[idx]?.perkId === v.replacing) {
+    state.build[idx] = { perkId, how: 'reroll', at: Date.now() };
+    saveBuild();
+    renderBuild(idx);
+  } else {
+    addToBuild({ perkId, how: 'vote' });
+  }
   setTimeout(() => { if (!state.vote && !state.spinning) box.hidden = true; }, 9000);
 }
 

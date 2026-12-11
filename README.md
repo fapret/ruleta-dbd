@@ -7,7 +7,7 @@ Overlay para OBS con una ruleta de perks de **Dead by Daylight** que maneja el c
 - El chat puede **comprar** perks que el streamer habilita en cada perfil:
   - **Twitch:** con Bits (`Cheer100 !dbdBuy me la pela`) o con una recompensa de puntos de canal que pida texto.
   - **Kick:** con Kicks (el nombre de la perk va en el mensaje del regalo) o con una recompensa del canal.
-- `!dbdReroll [puesto]` (solo mods) cambia esa perk de la build por otra al azar; sin número, la última que salió.
+- `!dbdReroll [puesto]` (solo mods) tira la ruleta de nuevo para ese puesto y la votada lo reemplaza; sin número, la última que salió.
 - `!dbdReset` y `!dbdCancel` (solo mods) vacían la build o cancelan la votación.
 
 La web de configuración (https://dbd-ruleta.fapret.com) tiene login con Twitch o Kick. Ahí se crean perfiles
