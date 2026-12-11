@@ -114,6 +114,7 @@ html, body { margin: 0; background: transparent; color: var(--text); overflow: h
   position: absolute;
   right: 24px;
   bottom: 24px;
+  transition: bottom 0.3s ease;
   display: flex;
   gap: 18px;
   padding: 10px 18px;

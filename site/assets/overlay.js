@@ -529,12 +529,39 @@ function renderCounters(flash) {
   $('c-matches').textContent = matches;
   $('c-escapes').textContent = escapes;
   $('c-rate').textContent = matches ? `${pct}%` : '–';
+  layoutCounters();
   for (const [k, id] of [['matches', 'c-matches'], ['escapes', 'c-escapes']]) {
     const el = $(id).parentElement;
     el.classList.remove('flash');
     if (flash === k) { void el.offsetWidth; el.classList.add('flash'); }
   }
 }
+
+// Ubica los contadores en la esquina elegida. Abajo, si la build ocupa esa zona, se suben por encima.
+// Arriba a la derecha, los avisos bajan para no quedar tapados.
+function layoutCounters() {
+  const box = $('counters');
+  const toasts = $('toasts');
+  if (toasts) toasts.style.top = '';
+  if (!box || box.hidden) return;
+  const pos = ['tl', 'tr', 'bl', 'br'].includes(state.config.settings.countersPosition) ? state.config.settings.countersPosition : 'br';
+  const M = 24;
+  box.style.top = box.style.bottom = box.style.left = box.style.right = 'auto';
+  box.style[pos[0] === 't' ? 'top' : 'bottom'] = `${M}px`;
+  box.style[pos[1] === 'l' ? 'left' : 'right'] = `${M}px`;
+  const c = box.getBoundingClientRect();
+  if (pos[0] === 'b') {
+    const build = $('build');
+    if (build && !build.hidden) {
+      const b = build.getBoundingClientRect();
+      const overlapsX = b.left < c.right && b.right > c.left;
+      if (overlapsX) box.style.bottom = `${window.innerHeight - b.top + 12}px`;
+    }
+  } else if (pos === 'tr' && toasts) {
+    toasts.style.top = `${c.bottom + 12}px`;
+  }
+}
+window.addEventListener('resize', () => layoutCounters());
 
 // ---------- build ----------
 
@@ -617,6 +644,7 @@ function renderBuild(flashIndex = -1) {
     return `${sep}<div class="b-slot ${b.how !== 'vote' && b.how !== 'reroll' ? 'bought' : ''} ${i === flashIndex ? 'flash' : ''}">
       ${perkIcon(b.perkId)}<div class="b-name">${escapeHtml(perkName(p))}</div><div class="b-tag">${tag}</div></div>`;
   }).join('');
+  layoutCounters();
 }
 
 // ---------- utilidades de UI ----------

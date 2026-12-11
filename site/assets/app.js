@@ -175,6 +175,7 @@ const SETTINGS = [
   ['s-build-sep', 'buildSeparatorEvery', 'number'],
   ['s-repeat-groups', 'repeatAcrossGroups', 'checked'],
   ['s-counters', 'showCounters', 'checked'],
+  ['s-counters-pos', 'countersPosition', 'value'],
   ['s-showbuild', 'showBuild', 'checked'],
   ['s-notice-title', 'noticeTitle', 'value'],
 ];

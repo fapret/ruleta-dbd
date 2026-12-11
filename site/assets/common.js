@@ -60,6 +60,7 @@ export function defaultConfig() {
       buildSeparatorEvery: 0,
       repeatAcrossGroups: false,
       showCounters: false,
+      countersPosition: 'br', // tl | tr | bl | br
       commandAliases: {}, // { spin: '!dr, !ruleta', vote: '!dvote', ... }
     },
     profiles: [],

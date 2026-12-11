@@ -101,6 +101,15 @@
           <small class="muted">Se muestra arriba del aviso cuando alguien compra una perk, en Twitch y en Kick.</small>
         </label>
         <label class="check"><input id="s-showbuild" type="checkbox"> Mostrar la build en pantalla</label>
+        <label>Posición de los contadores
+          <select id="s-counters-pos">
+            <option value="br">Abajo a la derecha</option>
+            <option value="bl">Abajo a la izquierda</option>
+            <option value="tr">Arriba a la derecha</option>
+            <option value="tl">Arriba a la izquierda</option>
+          </select>
+          <small class="muted">Si la build ocupa esa esquina, los contadores se acomodan solos por encima.</small>
+        </label>
         <label class="check"><input id="s-counters" type="checkbox"> Mostrar contadores de partidas y escapes
           <small class="muted">Se suman con <code>!dbdAddMatch</code> y <code>!dbdAddEscape</code> (mods). <code>!dbdResetMatches</code> los pone en cero; <code>!dbdReset</code> no los toca.</small>
         </label>
