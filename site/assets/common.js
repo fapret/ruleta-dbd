@@ -61,6 +61,7 @@ export function defaultConfig() {
       repeatAcrossGroups: false,
       rerollSetAllowSame: true,
       showCounters: false,
+      escapeAddsMatch: false,
       countersPosition: 'br', // tl | tr | bl | br
       commandAliases: {}, // { spin: '!dr, !ruleta', vote: '!dvote', ... }
     },

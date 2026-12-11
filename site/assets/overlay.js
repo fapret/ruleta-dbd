@@ -280,6 +280,8 @@ function onChat(msg) {
     const n = m[2] ? Number(m[2]) : 1;
     const key = m[1].toLowerCase() === 'match' ? 'matches' : 'escapes';
     state.counters[key] = Math.max(0, state.counters[key] + n);
+    // Opcional: cada escape también cuenta como partida jugada.
+    if (key === 'escapes' && state.config.settings.escapeAddsMatch) state.counters.matches = Math.max(0, state.counters.matches + n);
     saveCounters();
     renderCounters(key);
   } else if (/^!dbdresetmatches\b/i.test(text)) {

@@ -11,7 +11,7 @@ Overlay para OBS con una ruleta de perks de **Dead by Daylight** que maneja el c
 - `!dbdReroll [puesto]` (solo mods) tira la ruleta de nuevo para ese puesto y la votada lo reemplaza; sin número, la última que salió.
 - `!dbdRerollSet [set]` (solo mods) igual que el reroll pero para un set entero (por defecto pueden repetirse perks del set viejo; se cambia en Ajustes) (el grupo entre separadores, o la build completa sin separador); sin número, el set de la última perk que salió.
 - Cada comando acepta alias configurables (ej. `!dvote1` como `!dbdVote 1`).
-- `!dbdAddMatch` / `!dbdAddEscape` (solo mods) suman partidas y escapes al contador opcional; `!dbdResetMatches` los pone en cero.
+- `!dbdAddMatch` / `!dbdAddEscape` (solo mods) suman partidas y escapes al contador opcional; `!dbdResetMatches` los pone en cero. Con el tilde de Ajustes, cada escape también suma una partida.
 - `!dbdReset` y `!dbdCancel` (solo mods) vacían la build o cancelan la votación.
 
 La web de configuración (https://dbd-ruleta.fapret.com) tiene login con Twitch o Kick. Ahí se crean perfiles

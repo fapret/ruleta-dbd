@@ -176,6 +176,7 @@ const SETTINGS = [
   ['s-repeat-groups', 'repeatAcrossGroups', 'checked'],
   ['s-rerollset-same', 'rerollSetAllowSame', 'checked'],
   ['s-counters', 'showCounters', 'checked'],
+  ['s-escape-match', 'escapeAddsMatch', 'checked'],
   ['s-counters-pos', 'countersPosition', 'value'],
   ['s-showbuild', 'showBuild', 'checked'],
   ['s-notice-title', 'noticeTitle', 'value'],
