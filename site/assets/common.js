@@ -59,6 +59,7 @@ export function defaultConfig() {
       buildSize: 4,
       buildSeparatorEvery: 0,
       repeatAcrossGroups: false,
+      rerollSetAllowSame: true,
       showCounters: false,
       countersPosition: 'br', // tl | tr | bl | br
       commandAliases: {}, // { spin: '!dr, !ruleta', vote: '!dvote', ... }

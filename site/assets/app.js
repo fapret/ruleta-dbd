@@ -174,6 +174,7 @@ const SETTINGS = [
   ['s-build', 'buildSize', 'number'],
   ['s-build-sep', 'buildSeparatorEvery', 'number'],
   ['s-repeat-groups', 'repeatAcrossGroups', 'checked'],
+  ['s-rerollset-same', 'rerollSetAllowSame', 'checked'],
   ['s-counters', 'showCounters', 'checked'],
   ['s-counters-pos', 'countersPosition', 'value'],
   ['s-showbuild', 'showBuild', 'checked'],

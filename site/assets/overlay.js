@@ -343,8 +343,9 @@ function rerollSet(groupNo, by) {
   const start = g * every;
   const old = state.build.slice(start, start + every);
   const role = state.data.perkById[old[0].perkId]?.role || state.role;
-  // Las perks del set actual pueden volver a salir. Si no hay repetidas entre grupos, se evitan las del resto de la build.
-  const others = groupMode() ? [] : state.build.filter((_, i) => i < start || i >= start + old.length);
+  // Si no hay repetidas entre grupos, se evitan las del resto de la build. Las del set actual, según el ajuste.
+  const allowSame = state.config.settings.rerollSetAllowSame !== false;
+  const others = state.build.filter((_, i) => (!groupMode() && (i < start || i >= start + old.length)) || (!allowSame && i >= start && i < start + old.length));
   const blocked = new Set(others.map((b) => b.perkId));
   spinSet(null, role, by, { profile, blocked, size: old.length, replaceStart: start, replacing: old.map((b) => b.perkId) });
 }
