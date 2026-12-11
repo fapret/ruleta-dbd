@@ -140,6 +140,7 @@ export function matchBuyable(text, profile, data) {
 
 export const COMMANDS = {
   spin: '!dbdroullete',
+  spinSet: '!dbdroulleteset',
   vote: '!dbdvote',
   buy: '!dbdbuy',
   reroll: '!dbdreroll',

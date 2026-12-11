@@ -3,6 +3,7 @@
 Overlay para OBS con una ruleta de perks de **Dead by Daylight** que maneja el chat de **Twitch** o **Kick**.
 
 - `!dbdRoullete [perfil] [killer|survivor]` gira la ruleta y salen 4 perks del perfil.
+- `!dbdRoulleteSet [perfil] [killer|survivor]` igual, pero cada opción es un set de perks (del tamaño del separador, o la build entera sin separador) y el set votado entra completo a la build.
 - `!dbdVote 1-4` vota. Al terminar el tiempo gana la más votada y pasa a la build en pantalla.
 - El chat puede **comprar** perks que el streamer habilita en cada perfil:
   - **Twitch:** con Bits (`Cheer100 !dbdBuy me la pela`) o con una recompensa de puntos de canal que pida texto.

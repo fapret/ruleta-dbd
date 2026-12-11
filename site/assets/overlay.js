@@ -255,15 +255,15 @@ function currentProfile() {
 function onChat(msg) {
   const text = canonicalCommand(msg.text, state.config.settings.commandAliases);
   let m;
-  if ((m = text.match(/^!dbd(?:roull?ete|roulette|ruleta|rulet[ae])\b\s*(.*)$/i))) {
+  if ((m = text.match(/^!dbd(?:roull?ete|roulette|ruleta|rulet[ae])(set)?\b\s*(.*)$/i))) {
     if (state.config.settings.spinPermission !== 'everyone' && !msg.mod) return;
-    const args = m[1].split(/\s+/).filter(Boolean);
+    const args = m[2].split(/\s+/).filter(Boolean);
     let role = null, profileName = null;
     for (const a of args) {
       const r = ROLE_WORDS[a.toLowerCase()];
       if (r && !role) role = r; else if (!profileName) profileName = a;
     }
-    spin(profileName, role, msg.user);
+    if (m[1]) spinSet(profileName, role, msg.user); else spin(profileName, role, msg.user);
   } else if ((m = text.match(/^!dbdvot[eo]\s*#?(\d+)/i))) {
     vote(msg.userId || msg.user, Number(m[1]));
   } else if (/^!dbd(reset|limpiar)\b/i.test(text)) {
@@ -357,6 +357,7 @@ async function spin(profileName, roleArg, by, opts = {}) {
 
   const slots = $('slots');
   slots.innerHTML = '';
+  slots.classList.remove('sets');
   const reelLen = 18;
   const reels = options.map((finalId, i) => {
     const filler = shuffle(pool).slice(0, reelLen - 1);
@@ -407,6 +408,155 @@ async function spin(profileName, roleArg, by, opts = {}) {
   state.vote.timer = setTimeout(() => endVote(false), secs * 1000);
 }
 
+// ---------- ruleta de sets (!dbdRoulleteSet) ----------
+
+// Tamaño del set: lo que hay entre separadores; sin separador, la build entera.
+function setSize() {
+  const size = Math.max(1, Number(state.config.settings.buildSize) || 4);
+  return Math.min(separatorEvery() || size, size);
+}
+
+// Perks que el set no puede repetir: en modo grupos ninguna (el set es un grupo nuevo);
+// si no, las que van a seguir en la build después de agregar el set.
+function blockedForSet(n) {
+  if (groupMode()) return new Set();
+  const size = Math.max(1, Number(state.config.settings.buildSize) || 4);
+  const drop = Math.max(0, state.build.length + n - size);
+  return new Set(state.build.slice(drop).map((b) => b.perkId));
+}
+
+// Arma `count` sets de `n` perks sin repetir dentro de cada set; entre sets se evita repetir mientras alcancen.
+function makeSets(pool, count, n) {
+  const sets = [];
+  let bag = shuffle(pool);
+  for (let k = 0; k < count; k++) {
+    if (bag.length < n) bag = shuffle(pool);
+    sets.push(bag.splice(0, n));
+  }
+  return sets;
+}
+
+async function spinSet(profileName, roleArg, by) {
+  if (state.spinning || state.vote) return;
+  const profile = findProfile(profileName);
+  if (!profile) {
+    toast(profileName ? `No existe el perfil <b>${escapeHtml(profileName)}</b>` : 'No hay perfiles configurados', 'warn');
+    return;
+  }
+  const role = roleArg || profile.role || 'survivor';
+  const n = setSize();
+  const blocked = blockedForSet(n);
+  let pool = profilePerks(profile, role, state.data).filter((id) => !blocked.has(id));
+  if (pool.length < n) pool = profilePerks(profile, role, state.data);
+  if (pool.length < n) {
+    toast(`El perfil <b>${escapeHtml(profile.name)}</b> no tiene ${n} perks de ${ROLES[role].toLowerCase()} para armar un set`, 'warn');
+    return;
+  }
+  const count = Math.max(1, Math.min(6, Number(state.config.settings.optionCount) || 4));
+  const sets = makeSets(pool, count, n);
+  state.currentProfileId = profile.id;
+  state.role = role;
+  state.spinning = true;
+
+  const box = $('roulette');
+  if (!box) { state.spinning = false; return; }
+  box.hidden = false;
+  box.classList.remove('done');
+  $('r-title').textContent = 'Ruleta de sets';
+  $('r-sub').textContent = `Perfil ${profile.name} · ${ROLES[role]} · sets de ${n}`;
+  $('r-hint').textContent = 'Girando…';
+  $('r-timer-bar').style.transition = 'none';
+  $('r-timer-bar').style.width = '100%';
+
+  const slots = $('slots');
+  slots.innerHTML = '';
+  slots.classList.add('sets');
+  const reelLen = 14;
+  const cards = sets.map((set, i) => {
+    const el = document.createElement('div');
+    el.className = 'slot set';
+    el.innerHTML = `
+      <div class="num">${i + 1}</div>
+      <div class="reels">${set.map((finalId) => {
+        const strip = [...shuffle(pool).slice(0, reelLen - 1), finalId];
+        return `<div class="window"><div class="strip">${strip.map((id) => perkIcon(id)).join('')}</div></div>`;
+      }).join('')}</div>
+      <div class="names"></div>
+      ${sets.length > 1 ? '<div class="bar"><div class="fill"></div><span class="count">0</span></div>' : ''}`;
+    slots.appendChild(el);
+    return el;
+  });
+
+  await sleep(50);
+  await Promise.all(cards.map((el, i) => new Promise((resolve) => {
+    const dur = 1600 + i * 350;
+    el.querySelectorAll('.strip').forEach((strip, j) => {
+      strip.style.transition = `transform ${dur + j * 120}ms cubic-bezier(.12,.8,.18,1)`;
+      strip.style.transform = `translateY(calc(-${reelLen - 1} * var(--cell)))`;
+    });
+    setTimeout(() => {
+      el.classList.add('stopped');
+      el.querySelector('.names').innerHTML = sets[i].map((id) => `<span>${escapeHtml(perkName(state.data.perkById[id]))}</span>`).join('');
+      resolve();
+    }, dur + (n - 1) * 120 + 50);
+  })));
+
+  state.spinning = false;
+  const v = { options: sets.map((s) => s[0]), sets, votes: new Map(), profile, by };
+  if (sets.length === 1) {
+    state.vote = { ...v, direct: true };
+    endVote(false);
+    return;
+  }
+  const secs = Math.max(10, Number(state.config.settings.voteSeconds) || 45);
+  state.vote = { ...v, endsAt: Date.now() + secs * 1000 };
+  $('r-title').textContent = '¡Votá tu set!';
+  $('r-hint').innerHTML = `Escribí <b>!dbdVote 1</b> a <b>!dbdVote ${sets.length}</b> en el chat`;
+  const bar = $('r-timer-bar');
+  bar.style.transition = 'none';
+  bar.style.width = '100%';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    bar.style.transition = `width ${secs}s linear`;
+    bar.style.width = '0%';
+  }));
+  state.vote.timer = setTimeout(() => endVote(false), secs * 1000);
+}
+
+function endSetVote(v, win, max, tied, box) {
+  box.classList.add('done');
+  $('r-timer-bar').style.transition = 'width .4s';
+  $('r-timer-bar').style.width = '0%';
+  $('r-title').textContent = v.direct ? 'Salió este set' : `Ganó el set ${win + 1}`;
+  $('r-hint').textContent = v.direct ? 'Agregado a la build'
+    : max ? `${max} voto${max === 1 ? '' : 's'}${tied.length > 1 ? ' (desempate al azar)' : ''}` : 'Nadie votó: elegido al azar';
+  addSetToBuild(v.sets[win], v.direct ? 'spin' : 'vote');
+  setTimeout(() => { if (!state.vote && !state.spinning) box.hidden = true; }, 9000);
+}
+
+// Agrega el set entero. Con separadores ocupa el grupo que se está llenando (si estaba a medias, lo reemplaza);
+// sin separador reemplaza la build.
+function addSetToBuild(perks, how) {
+  const at = Date.now();
+  const items = perks.map((perkId, i) => ({ perkId, how, at: at + i }));
+  const size = Math.max(1, Number(state.config.settings.buildSize) || 4);
+  const every = separatorEvery();
+  let start;
+  if (every) {
+    const keep = state.build.slice(0, currentGroupStart());
+    const ids = new Set(items.map((b) => b.perkId));
+    state.build = (groupMode() ? keep : keep.filter((b) => !ids.has(b.perkId))).concat(items);
+    // Si no entra: en modo grupos se borran grupos viejos enteros; si no, las perks más viejas.
+    if (groupMode()) while (state.build.length > size) state.build.splice(0, Math.min(every, state.build.length - items.length));
+    else if (state.build.length > size) state.build.splice(0, state.build.length - size);
+    start = state.build.length - items.length;
+  } else {
+    state.build = items.slice(0, size);
+    start = 0;
+  }
+  saveBuild();
+  renderBuild(-1, start);
+}
+
 function vote(voter, n) {
   const v = state.vote;
   if (!v || !voter || n < 1 || n > v.options.length) return;
@@ -447,6 +597,7 @@ function endVote(cancelled) {
   const perkId = v.options[win];
   const idx = v.replaceIndex;
   [...$('slots').children].forEach((el, i) => el.classList.toggle(i === win ? 'winner' : 'loser', true));
+  if (v.sets) return endSetVote(v, win, max, tied, box);
   box.classList.add('done');
   $('r-timer-bar').style.transition = 'width .4s';
   $('r-timer-bar').style.width = '0%';
@@ -638,7 +789,7 @@ function addToBuild(item) {
   renderBuild(index);
 }
 
-function renderBuild(flashIndex = -1) {
+function renderBuild(flashIndex = -1, flashFrom = Infinity) {
   const box = $('build');
   if (!box) return;
   box.hidden = state.config.settings.showBuild === false || !state.build.length;
@@ -647,7 +798,7 @@ function renderBuild(flashIndex = -1) {
     const p = state.data.perkById[b.perkId];
     const sep = every && i > 0 && i % every === 0 ? '<div class="b-sep"></div>' : '';
     const tag = b.how === 'vote' ? 'Votada' : b.how === 'spin' ? 'Ruleta' : b.how === 'reroll' ? 'Reroll' : `Comprada${b.by ? ` · ${escapeHtml(b.by)}` : ''}`;
-    return `${sep}<div class="b-slot ${!['vote', 'reroll', 'spin'].includes(b.how) ? 'bought' : ''} ${i === flashIndex ? 'flash' : ''}">
+    return `${sep}<div class="b-slot ${!['vote', 'reroll', 'spin'].includes(b.how) ? 'bought' : ''} ${i === flashIndex || i >= flashFrom ? 'flash' : ''}">
       ${perkIcon(b.perkId)}<div class="b-name">${escapeHtml(perkName(p))}</div><div class="b-tag">${tag}</div></div>`;
   }).join('');
   layoutCounters();
@@ -684,6 +835,6 @@ $('tester').addEventListener('submit', (e) => {
 });
 
 // Para pruebas automáticas.
-window.__ruleta = { state, onChat, onPurchase, endVote, reroll };
+window.__ruleta = { state, onChat, onPurchase, endVote, reroll, spinSet };
 
 main().catch((e) => { console.error(e); status(`Error: ${e.message}`, true); });

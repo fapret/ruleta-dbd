@@ -196,6 +196,7 @@ function renderSettings() {
 
 const ALIAS_LABELS = [
   ['spin', '!dbdRoullete', 'ej. !dr, !ruleta'],
+  ['spinSet', '!dbdRoulleteSet', 'ej. !set'],
   ['vote', '!dbdVote', 'ej. !dvote, !v'],
   ['buy', '!dbdBuy', 'ej. !comprar'],
   ['reroll', '!dbdReroll', 'ej. !rr'],
