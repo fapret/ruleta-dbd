@@ -261,7 +261,42 @@ function onChat(msg) {
   } else if (/^!dbd(cancel|cancelar)\b/i.test(text)) {
     if (!msg.mod || !state.vote) return;
     endVote(true);
+  } else if ((m = text.match(/^!dbdreroll\b\s*#?(\d+)?/i))) {
+    if (!msg.mod) return;
+    reroll(m[1] ? Number(m[1]) : null, msg.user);
   }
+}
+
+// Cambia una perk de la build por otra al azar del mismo perfil y rol.
+// Sin número, cambia la última perk que salió (no necesariamente la del último puesto).
+function reroll(position, by) {
+  if (!state.build.length) return toast('La build está vacía', 'warn');
+  let index;
+  if (position === null) {
+    index = state.build.reduce((best, b, i) => ((b.at || 0) >= (state.build[best].at || 0) ? i : best), 0);
+  } else {
+    index = position - 1;
+    if (index < 0 || index >= state.build.length) return toast(`No hay perk en el puesto ${position}`, 'warn');
+  }
+  const profile = currentProfile();
+  if (!profile) return toast('No hay perfiles configurados', 'warn');
+  const old = state.build[index];
+  const role = state.data.perkById[old.perkId]?.role || state.role;
+  // Respeta las reglas de repetición: toda la build, o solo el grupo de ese puesto.
+  let others = state.build;
+  if (groupMode()) {
+    const every = separatorEvery();
+    const start = Math.floor(index / every) * every;
+    others = state.build.slice(start, start + every);
+  }
+  const blocked = new Set(others.map((b) => b.perkId));
+  const pool = profilePerks(profile, role, state.data).filter((id) => !blocked.has(id));
+  if (!pool.length) return toast('No quedan perks disponibles para el reroll', 'warn');
+  const perkId = shuffle(pool)[0];
+  state.build[index] = { perkId, how: 'reroll', by, at: Date.now() };
+  saveBuild();
+  renderBuild(index);
+  toast(`${perkIcon(perkId)}<div><span class="t-title">Reroll · puesto ${index + 1}</span><b>${escapeHtml(perkName(state.data.perkById[old.perkId]))}</b> → <b>${escapeHtml(perkName(state.data.perkById[perkId]))}</b></div>`, 'buy', 8000);
 }
 
 // ---------- ruleta y votación ----------
@@ -458,6 +493,7 @@ function blockedPerks() {
 }
 
 function addToBuild(item) {
+  item = { ...item, at: Date.now() };
   const size = Math.max(1, Number(state.config.settings.buildSize) || 4);
   let index;
   if (groupMode()) {
@@ -492,8 +528,8 @@ function renderBuild(flashIndex = -1) {
   $('build-slots').innerHTML = state.build.map((b, i) => {
     const p = state.data.perkById[b.perkId];
     const sep = every && i > 0 && i % every === 0 ? '<div class="b-sep"></div>' : '';
-    const tag = b.how === 'vote' ? 'Votada' : `Comprada${b.by ? ` · ${escapeHtml(b.by)}` : ''}`;
-    return `${sep}<div class="b-slot ${b.how !== 'vote' ? 'bought' : ''} ${i === flashIndex ? 'flash' : ''}">
+    const tag = b.how === 'vote' ? 'Votada' : b.how === 'reroll' ? 'Reroll' : `Comprada${b.by ? ` · ${escapeHtml(b.by)}` : ''}`;
+    return `${sep}<div class="b-slot ${b.how !== 'vote' && b.how !== 'reroll' ? 'bought' : ''} ${i === flashIndex ? 'flash' : ''}">
       ${perkIcon(b.perkId)}<div class="b-name">${escapeHtml(perkName(p))}</div><div class="b-tag">${tag}</div></div>`;
   }).join('');
 }
@@ -529,6 +565,6 @@ $('tester').addEventListener('submit', (e) => {
 });
 
 // Para pruebas automáticas.
-window.__ruleta = { state, onChat, onPurchase, endVote };
+window.__ruleta = { state, onChat, onPurchase, endVote, reroll };
 
 main().catch((e) => { console.error(e); status(`Error: ${e.message}`, true); });
