@@ -334,8 +334,8 @@ async function spin(profileName, roleArg, by, opts = {}) {
   const role = roleArg || profile.role || 'survivor';
   const blocked = opts.blocked || blockedPerks();
   let pool = profilePerks(profile, role, state.data).filter((id) => !blocked.has(id));
-  const count = Math.max(2, Math.min(6, Number(state.config.settings.optionCount) || 4));
-  if (pool.length < 2) {
+  const count = Math.max(1, Math.min(6, Number(state.config.settings.optionCount) || 4));
+  if (pool.length < Math.min(2, count)) {
     toast(`El perfil <b>${escapeHtml(profile.name)}</b> no tiene perks suficientes de ${ROLES[role].toLowerCase()}`, 'warn');
     return;
   }
@@ -367,7 +367,7 @@ async function spin(profileName, roleArg, by, opts = {}) {
       <div class="num">${i + 1}</div>
       <div class="window"><div class="strip">${strip.map((id) => perkIcon(id)).join('')}</div></div>
       <div class="name"></div>
-      <div class="bar"><div class="fill"></div><span class="count">0</span></div>`;
+      ${options.length > 1 ? '<div class="bar"><div class="fill"></div><span class="count">0</span></div>' : ''}`;
     slots.appendChild(el);
     return el;
   });
@@ -387,6 +387,12 @@ async function spin(profileName, roleArg, by, opts = {}) {
   await Promise.all(stops);
 
   state.spinning = false;
+  // Con una sola opción no hay votación: la perk se asigna directo.
+  if (options.length === 1) {
+    state.vote = { options, votes: new Map(), profile, by, replaceIndex: opts.replaceIndex, replacing: opts.replacing, direct: true };
+    endVote(false);
+    return;
+  }
   const secs = Math.max(10, Number(state.config.settings.voteSeconds) || 45);
   state.vote = { options, votes: new Map(), endsAt: Date.now() + secs * 1000, profile, by, replaceIndex: opts.replaceIndex, replacing: opts.replacing };
   $('r-title').textContent = isReroll ? `¡Votá el reemplazo del puesto ${opts.replaceIndex + 1}!` : '¡Votá tu perk!';
@@ -439,20 +445,20 @@ function endVote(cancelled) {
   const tied = counts.map((c, i) => (c === max ? i : -1)).filter((i) => i >= 0);
   const win = tied[Math.floor(Math.random() * tied.length)];
   const perkId = v.options[win];
+  const idx = v.replaceIndex;
   [...$('slots').children].forEach((el, i) => el.classList.toggle(i === win ? 'winner' : 'loser', true));
   box.classList.add('done');
   $('r-timer-bar').style.transition = 'width .4s';
   $('r-timer-bar').style.width = '0%';
-  $('r-title').textContent = `Ganó: ${perkName(state.data.perkById[perkId])}`;
-  $('r-hint').textContent = max ? `${max} voto${max === 1 ? '' : 's'}${tied.length > 1 ? ' (desempate al azar)' : ''}` : 'Nadie votó: elegida al azar';
-  const idx = v.replaceIndex;
+  $('r-title').textContent = `${v.direct ? 'Salió' : 'Ganó'}: ${perkName(state.data.perkById[perkId])}`;
+  $('r-hint').textContent = v.direct ? (idx === undefined ? 'Agregada a la build' : `Reemplaza el puesto ${idx + 1}`) : max ? `${max} voto${max === 1 ? '' : 's'}${tied.length > 1 ? ' (desempate al azar)' : ''}` : 'Nadie votó: elegida al azar';
   // Reroll: si la perk de ese puesto sigue ahí, se reemplaza; si la build cambió mientras tanto, se agrega.
   if (idx !== undefined && state.build[idx]?.perkId === v.replacing) {
     state.build[idx] = { perkId, how: 'reroll', at: Date.now() };
     saveBuild();
     renderBuild(idx);
   } else {
-    addToBuild({ perkId, how: 'vote' });
+    addToBuild({ perkId, how: v.direct ? 'spin' : 'vote' });
   }
   setTimeout(() => { if (!state.vote && !state.spinning) box.hidden = true; }, 9000);
 }
@@ -640,8 +646,8 @@ function renderBuild(flashIndex = -1) {
   $('build-slots').innerHTML = state.build.map((b, i) => {
     const p = state.data.perkById[b.perkId];
     const sep = every && i > 0 && i % every === 0 ? '<div class="b-sep"></div>' : '';
-    const tag = b.how === 'vote' ? 'Votada' : b.how === 'reroll' ? 'Reroll' : `Comprada${b.by ? ` · ${escapeHtml(b.by)}` : ''}`;
-    return `${sep}<div class="b-slot ${b.how !== 'vote' && b.how !== 'reroll' ? 'bought' : ''} ${i === flashIndex ? 'flash' : ''}">
+    const tag = b.how === 'vote' ? 'Votada' : b.how === 'spin' ? 'Ruleta' : b.how === 'reroll' ? 'Reroll' : `Comprada${b.by ? ` · ${escapeHtml(b.by)}` : ''}`;
+    return `${sep}<div class="b-slot ${!['vote', 'reroll', 'spin'].includes(b.how) ? 'bought' : ''} ${i === flashIndex ? 'flash' : ''}">
       ${perkIcon(b.perkId)}<div class="b-name">${escapeHtml(perkName(p))}</div><div class="b-tag">${tag}</div></div>`;
   }).join('');
   layoutCounters();
