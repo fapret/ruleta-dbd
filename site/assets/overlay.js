@@ -1,6 +1,6 @@
 import {
   API_URL, ROLES, loadData, iconUrl, perkName, normalizeConfig, profilePerks,
-  matchBuyable, shuffle, slug, escapeHtml, newProfile,
+  matchBuyable, shuffle, slug, escapeHtml, newProfile, canonicalCommand,
 } from './common.js?v=__V__';
 
 const params = new URLSearchParams(location.search);
@@ -239,7 +239,7 @@ function currentProfile() {
 }
 
 function onChat(msg) {
-  const text = (msg.text || '').trim();
+  const text = canonicalCommand(msg.text, state.config.settings.commandAliases);
   let m;
   if ((m = text.match(/^!dbd(?:roull?ete|roulette|ruleta|rulet[ae])\b\s*(.*)$/i))) {
     if (state.config.settings.spinPermission !== 'everyone' && !msg.mod) return;
@@ -437,10 +437,11 @@ const CURRENCY = { bits: 'Bits', kicks: 'Kicks', points: 'puntos de canal' };
 function onPurchase(p) {
   const profile = currentProfile();
   if (!profile || !(profile.buyable || []).length) return;
-  const text = (p.text || '').replace(/^!dbd(buy|comprar)\b/i, '');
+  const canon = canonicalCommand(p.text, state.config.settings.commandAliases);
+  const text = canon.replace(/^!dbd(buy|comprar)\b/i, '');
   const perkId = matchBuyable(text, profile, state.data);
   if (!perkId) {
-    if (/!dbd(buy|comprar)/i.test(p.text || '')) toast(`${escapeHtml(p.user)}: no encontré esa perk en las comprables`, 'warn');
+    if (/^!dbd(buy|comprar)/i.test(canon)) toast(`${escapeHtml(p.user)}: no encontré esa perk en las comprables`, 'warn');
     return;
   }
   const cost = p.currency === 'bits' ? Number(profile.bitsCost) || 0 : p.currency === 'kicks' ? Number(profile.kicksCost) || 0 : 0;

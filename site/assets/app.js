@@ -81,6 +81,7 @@ async function main() {
   $('me-name').textContent = st.me.displayName || st.me.login;
   renderOverlay();
   renderSettings();
+  renderAliases();
   renderRewards();
   renderProfiles();
 }
@@ -187,6 +188,30 @@ function renderSettings() {
     };
   }
 }
+
+// ---------- alias de comandos ----------
+
+const ALIAS_LABELS = [
+  ['spin', '!dbdRoullete', 'ej. !dr, !ruleta'],
+  ['vote', '!dbdVote', 'ej. !dvote, !v'],
+  ['buy', '!dbdBuy', 'ej. !comprar'],
+  ['reroll', '!dbdReroll', 'ej. !rr'],
+  ['reset', '!dbdReset', ''],
+  ['cancel', '!dbdCancel', ''],
+];
+
+function renderAliases() {
+  const al = st.config.settings.commandAliases || {};
+  $('aliases').innerHTML = ALIAS_LABELS.map(([k, cmd, ph]) =>
+    `<label><code>${cmd}</code><input data-alias="${k}" value="${escapeHtml(al[k] || '')}" placeholder="${ph}"></label>`).join('');
+}
+
+$('aliases').oninput = (e) => {
+  const k = e.target.dataset.alias;
+  if (!k) return;
+  st.config.settings.commandAliases = { ...(st.config.settings.commandAliases || {}), [k]: e.target.value };
+  markDirty();
+};
 
 // ---------- recompensas de puntos de canal (opcional) ----------
 

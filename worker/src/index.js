@@ -484,6 +484,24 @@ async function verifyKick(request, body) {
   return false;
 }
 
+// Alias de comandos configurados por el streamer (ej. "!dvote").
+const aliasCache = new Map();
+async function matchesAlias(text, userId, env) {
+  let entry = aliasCache.get(userId);
+  if (!entry || Date.now() - entry.at > 30000) {
+    const row = await env.DB.prepare("SELECT json_extract(config, '$.settings.commandAliases') AS a FROM users WHERE id = ?").bind(userId).first();
+    const all = Object.values(JSON.parse(row?.a || '{}'))
+      .flatMap((v) => String(v || '').split(/[\s,]+/))
+      .map((a) => a.trim().toLowerCase())
+      .filter(Boolean)
+      .map((a) => (a.startsWith('!') ? a : `!${a}`));
+    entry = { at: Date.now(), all };
+    aliasCache.set(userId, entry);
+  }
+  const token = text.split(/\s+/)[0].toLowerCase();
+  return entry.all.some((a) => token === a || (token.startsWith(a) && /^#?\d+$/.test(token.slice(a.length))));
+}
+
 function kickBadges(sender) {
   return (sender?.identity?.badges || []).map((b) => b.type);
 }
@@ -498,11 +516,14 @@ async function kickWebhook(request, env) {
   const broadcasterId = ev.broadcaster?.user_id;
   if (!broadcasterId) return json({ ok: true });
 
+  const link = await env.DB.prepare("SELECT user_id FROM links WHERE provider = 'kick' AND provider_id = ?").bind(String(broadcasterId)).first();
+  if (!link) return json({ ok: true });
+
   let payload = null;
   if (type === 'chat.message.sent') {
     const text = (ev.content || '').trim();
-    // Solo guardamos comandos de la ruleta, el resto del chat no hace falta.
-    if (/^!dbd/i.test(text)) {
+    // Solo guardamos comandos de la ruleta (o sus alias), el resto del chat no hace falta.
+    if (text.startsWith('!') && (/^!dbd/i.test(text) || (await matchesAlias(text, link.user_id, env)))) {
       const badges = kickBadges(ev.sender);
       payload = {
         user: ev.sender?.username,
@@ -536,8 +557,6 @@ async function kickWebhook(request, env) {
   }
   if (!payload) return json({ ok: true });
 
-  const link = await env.DB.prepare("SELECT user_id FROM links WHERE provider = 'kick' AND provider_id = ?").bind(String(broadcasterId)).first();
-  if (!link) return json({ ok: true });
   const u = { id: link.user_id };
 
   // Un canje de recompensa puede llegar como "pending" y después "accepted": lo guardamos una sola vez.

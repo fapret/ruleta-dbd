@@ -59,6 +59,7 @@ export function defaultConfig() {
       buildSize: 4,
       buildSeparatorEvery: 0,
       repeatAcrossGroups: false,
+      commandAliases: {}, // { spin: '!dr, !ruleta', vote: '!dvote', ... }
     },
     profiles: [],
   };
@@ -133,6 +134,45 @@ export function matchBuyable(text, profile, data) {
     }
   }
   return best?.id || null;
+}
+
+export const COMMANDS = {
+  spin: '!dbdroullete',
+  vote: '!dbdvote',
+  buy: '!dbdbuy',
+  reroll: '!dbdreroll',
+  reset: '!dbdreset',
+  cancel: '!dbdcancel',
+};
+
+export function aliasList(value) {
+  return String(value || '')
+    .split(/[\s,]+/)
+    .map((a) => a.trim().toLowerCase())
+    .filter(Boolean)
+    .map((a) => (a.startsWith('!') ? a : `!${a}`));
+}
+
+/**
+ * Traduce un alias al comando original: "!dvote1" -> "!dbdvote 1", "!dr fapret" -> "!dbdroullete fapret".
+ * También acepta el número pegado al comando original ("!dbdreroll5").
+ */
+export function canonicalCommand(text, aliases = {}) {
+  const t = String(text || '').trim();
+  const m = t.match(/^(\S+)(.*)$/s);
+  if (!m) return t;
+  const token = m[1].toLowerCase();
+  const pairs = [];
+  for (const [key, canon] of Object.entries(COMMANDS)) {
+    pairs.push([canon, canon]);
+    for (const a of aliasList(aliases[key])) pairs.push([a, canon]);
+  }
+  pairs.sort((a, b) => b[0].length - a[0].length);
+  for (const [alias, canon] of pairs) {
+    if (token === alias) return canon + m[2];
+    if (token.startsWith(alias) && /^#?\d+$/.test(token.slice(alias.length))) return `${canon} ${token.slice(alias.length).replace('#', '')}${m[2]}`;
+  }
+  return t;
 }
 
 export function shuffle(arr) {
