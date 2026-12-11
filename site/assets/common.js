@@ -59,6 +59,7 @@ export function defaultConfig() {
       buildSize: 4,
       buildSeparatorEvery: 0,
       repeatAcrossGroups: false,
+      showCounters: false,
       commandAliases: {}, // { spin: '!dr, !ruleta', vote: '!dvote', ... }
     },
     profiles: [],
@@ -143,6 +144,9 @@ export const COMMANDS = {
   reroll: '!dbdreroll',
   reset: '!dbdreset',
   cancel: '!dbdcancel',
+  addMatch: '!dbdaddmatch',
+  addEscape: '!dbdaddescape',
+  resetMatches: '!dbdresetmatches',
 };
 
 export function aliasList(value) {

@@ -134,6 +134,7 @@ function renderOverlay() {
   $('preview').href = `${overlayUrl()}&debug=1`;
   $('url-roulette').value = `${overlayUrl()}&only=roulette`;
   $('url-build').value = `${overlayUrl()}&only=build`;
+  $('url-counters').value = `${overlayUrl()}&only=counters`;
 }
 
 document.querySelectorAll('[data-copy]').forEach((b) => {
@@ -173,6 +174,7 @@ const SETTINGS = [
   ['s-build', 'buildSize', 'number'],
   ['s-build-sep', 'buildSeparatorEvery', 'number'],
   ['s-repeat-groups', 'repeatAcrossGroups', 'checked'],
+  ['s-counters', 'showCounters', 'checked'],
   ['s-showbuild', 'showBuild', 'checked'],
   ['s-notice-title', 'noticeTitle', 'value'],
 ];
@@ -198,6 +200,9 @@ const ALIAS_LABELS = [
   ['reroll', '!dbdReroll', 'ej. !rr'],
   ['reset', '!dbdReset', ''],
   ['cancel', '!dbdCancel', ''],
+  ['addMatch', '!dbdAddMatch', 'ej. !partida'],
+  ['addEscape', '!dbdAddEscape', 'ej. !escape'],
+  ['resetMatches', '!dbdResetMatches', ''],
 ];
 
 function renderAliases() {

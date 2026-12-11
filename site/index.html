@@ -63,12 +63,14 @@
           <li class="only-twitch"><code>Cheer100 !dbdBuy nombre de la perk</code>: compra con Bits una perk de las habilitadas. También se puede con la recompensa de puntos de canal, escribiendo el nombre de la perk.</li>
           <li class="only-kick">Regalar Kicks con el nombre de la perk en el mensaje (ej. <code>!dbdBuy nombre de la perk</code>): compra una perk de las habilitadas. También se puede con la recompensa del canal.</li>
           <li><code>!dbdReroll 5</code> (mods): vuelve a tirar la ruleta para el puesto 5 y la perk votada lo reemplaza. Sin número, es para la última que salió.</li>
+          <li><code>!dbdAddMatch</code> / <code>!dbdAddEscape</code> (mods): suman una partida o un escape. Con número suman o restan esa cantidad (ej. <code>!dbdAddMatch -1</code>). <code>!dbdResetMatches</code> pone los dos en cero.</li>
           <li><code>!dbdReset</code> (mods): vacía la build. <code>!dbdCancel</code> (mods): cancela la votación.</li>
         </ul>
-        <p class="muted">¿Querés ubicar la ruleta y la build por separado? En vez de la URL de arriba, agregá estas dos fuentes de Navegador.
-          La de la build copia lo que pasa en la ruleta, así que no funciona sola.</p>
+        <p class="muted">¿Querés ubicar la ruleta, la build y los contadores por separado? En vez de la URL de arriba, agregá estas fuentes de Navegador por separado.
+          La de la build y la de los contadores copian lo que pasa en la ruleta, así que no funcionan solas.</p>
         <div class="row"><span class="lbl">Ruleta</span><input id="url-roulette" readonly><button class="ghost" data-copy="url-roulette">Copiar</button></div>
         <div class="row"><span class="lbl">Build</span><input id="url-build" readonly><button class="ghost" data-copy="url-build">Copiar</button></div>
+        <div class="row"><span class="lbl">Contadores</span><input id="url-counters" readonly><button class="ghost" data-copy="url-counters">Copiar</button></div>
       </details>
     </section>
 
@@ -99,6 +101,9 @@
           <small class="muted">Se muestra arriba del aviso cuando alguien compra una perk, en Twitch y en Kick.</small>
         </label>
         <label class="check"><input id="s-showbuild" type="checkbox"> Mostrar la build en pantalla</label>
+        <label class="check"><input id="s-counters" type="checkbox"> Mostrar contadores de partidas y escapes
+          <small class="muted">Se suman con <code>!dbdAddMatch</code> y <code>!dbdAddEscape</code> (mods). <code>!dbdResetMatches</code> los pone en cero; <code>!dbdReset</code> no los toca.</small>
+        </label>
         <label class="check"><input id="s-repeat-groups" type="checkbox"> Permitir perks repetidas entre separadores
           <small class="muted">Cada grupo es como la build de un jugador: no repite perks dentro del grupo, pero sí entre grupos. Necesita un separador configurado.</small>
         </label>

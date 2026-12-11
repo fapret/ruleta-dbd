@@ -58,8 +58,8 @@ button.acc.link:hover { color: var(--text); }
 .card h3 { margin: 22px 0 6px; font-size: 17px; }
 .card-head { display: flex; justify-content: space-between; align-items: center; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
-#url-roulette, #url-build { flex: 1; min-width: 280px; font-family: ui-monospace, monospace; font-size: 13px; }
-.lbl { width: 56px; color: var(--muted); font-size: 14px; }
+#url-roulette, #url-build, #url-counters { flex: 1; min-width: 280px; font-family: ui-monospace, monospace; font-size: 13px; }
+.lbl { width: 84px; color: var(--muted); font-size: 14px; }
 #overlay-url { flex: 1; min-width: 280px; font-family: ui-monospace, monospace; font-size: 13px; }
 details { margin-top: 10px; }
 summary { cursor: pointer; color: var(--muted); }

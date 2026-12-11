@@ -72,3 +72,11 @@ CREATE TABLE IF NOT EXISTS rewards_cache (
   updated_at INTEGER NOT NULL,
   PRIMARY KEY (user_id, provider)
 );
+
+-- Contadores de partidas y escapes del overlay.
+CREATE TABLE IF NOT EXISTS overlay_counters (
+  user_id TEXT PRIMARY KEY,
+  matches INTEGER NOT NULL DEFAULT 0,
+  escapes INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL
+);

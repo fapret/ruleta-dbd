@@ -436,8 +436,15 @@ async function overlayEvents(key, url, env) {
 // Build compartida entre la fuente de la ruleta (escribe) y la de la build (lee).
 async function getBuild(key, env) {
   const u = await overlayUser(key, env);
-  const row = await env.DB.prepare('SELECT build, updated_at FROM overlay_state WHERE user_id = ?').bind(u.id).first();
-  return json({ build: JSON.parse(row?.build || '[]'), updatedAt: row?.updated_at || 0 }, 200, { 'Cache-Control': 'no-store' });
+  const [row, c] = await Promise.all([
+    env.DB.prepare('SELECT build, updated_at FROM overlay_state WHERE user_id = ?').bind(u.id).first(),
+    env.DB.prepare('SELECT matches, escapes FROM overlay_counters WHERE user_id = ?').bind(u.id).first(),
+  ]);
+  return json(
+    { build: JSON.parse(row?.build || '[]'), counters: { matches: c?.matches || 0, escapes: c?.escapes || 0 }, updatedAt: row?.updated_at || 0 },
+    200,
+    { 'Cache-Control': 'no-store' }
+  );
 }
 
 async function putBuild(key, request, env) {
@@ -446,8 +453,15 @@ async function putBuild(key, request, env) {
   if (text.length > 8192) throw httpError(413, 'Build demasiado grande');
   let body;
   try { body = JSON.parse(text); } catch { throw httpError(400, 'JSON inválido'); }
-  if (!Array.isArray(body.build)) throw httpError(400, 'Falta build');
   const now = Date.now();
+  if (body.counters) {
+    const n = (x) => Math.max(0, Math.min(1e6, Math.floor(Number(x) || 0)));
+    await env.DB.prepare(
+      `INSERT INTO overlay_counters (user_id, matches, escapes, updated_at) VALUES (?1, ?2, ?3, ?4)
+       ON CONFLICT(user_id) DO UPDATE SET matches = ?2, escapes = ?3, updated_at = ?4`
+    ).bind(u.id, n(body.counters.matches), n(body.counters.escapes), now).run();
+  }
+  if (!Array.isArray(body.build)) return json({ ok: true, updatedAt: now });
   await env.DB.prepare(
     `INSERT INTO overlay_state (user_id, build, updated_at) VALUES (?1, ?2, ?3)
      ON CONFLICT(user_id) DO UPDATE SET build = ?2, updated_at = ?3`

@@ -7,9 +7,11 @@ const params = new URLSearchParams(location.search);
 const KEY = params.get('key');
 const DEMO = params.has('demo');
 const DEBUG = params.has('debug') || DEMO;
-const ONLY = params.get('only'); // 'roulette' | 'build'
-// La fuente only=build no lee el chat: copia la build que guarda la fuente de la ruleta.
-const MIRROR = ONLY === 'build';
+const ONLY = params.get('only'); // 'roulette' | 'build' | 'counters' (se pueden combinar con coma)
+const PARTS = ONLY ? new Set(ONLY.split(',').map((x) => x.trim())) : null;
+const shows = (part) => !PARTS || PARTS.has(part);
+// Las fuentes sin la ruleta no leen el chat: copian lo que guarda la fuente de la ruleta.
+const MIRROR = !!PARTS && !PARTS.has('roulette');
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -21,13 +23,15 @@ const state = {
   vote: null, // { options, votes: Map, endsAt, profile }
   spinning: false,
   build: [],
+  counters: { matches: 0, escapes: 0 },
 };
 
 // ---------- arranque ----------
 
 async function main() {
-  if (ONLY === 'build') $('roulette').remove();
-  if (ONLY === 'roulette') $('build').remove();
+  if (!shows('roulette')) $('roulette').remove();
+  if (!shows('build')) $('build').remove();
+  if (!shows('counters')) $('counters').remove();
   if (DEBUG && !MIRROR) $('tester').hidden = false;
 
   state.data = await loadData();
@@ -56,6 +60,9 @@ async function main() {
   }
   loadBuild();
   renderBuild();
+  loadCounters();
+  renderCounters();
+  if (!MIRROR && KEY && !DEMO) syncCountersFromServer();
 }
 
 function startMirror() {
@@ -71,13 +78,20 @@ function startMirror() {
   if (DEMO) {
     // En la demo no hay servidor: se sincroniza por localStorage (mismo navegador).
     window.addEventListener('storage', (e) => { if (e.key === buildKey()) apply(e.newValue); });
-    setInterval(() => apply(localStorage.getItem(buildKey())), 1000);
+    setInterval(() => {
+      apply(localStorage.getItem(buildKey()));
+      try { applyCounters(JSON.parse(localStorage.getItem(countersKey()) || 'null')); } catch {}
+    }, 1000);
     return;
   }
   const poll = async () => {
     try {
       const r = await fetch(`${API_URL}/api/overlay/${encodeURIComponent(KEY)}/build`, { cache: 'no-store' });
-      if (r.ok) apply(JSON.stringify((await r.json()).build));
+      if (r.ok) {
+        const j = await r.json();
+        apply(JSON.stringify(j.build));
+        applyCounters(j.counters);
+      }
     } catch (e) { log('build poll', e); }
     setTimeout(poll, 1500);
   };
@@ -92,7 +106,7 @@ async function fetchConfig() {
     const info = await r.json();
     state.user = info.user;
     state.config = normalizeConfig(info.config);
-    if (state.data) renderBuild();
+    if (state.data) { renderBuild(); renderCounters(); }
     if (!state.config.profiles.length) status('Todavía no creaste perfiles en la web de configuración.', true);
     else status('');
     return info;
@@ -261,6 +275,19 @@ function onChat(msg) {
   } else if (/^!dbd(cancel|cancelar)\b/i.test(text)) {
     if (!msg.mod || !state.vote) return;
     endVote(true);
+  } else if ((m = text.match(/^!dbdadd(match|escape)\b\s*([+-]?\d+)?/i))) {
+    if (!msg.mod) return;
+    const n = m[2] ? Number(m[2]) : 1;
+    const key = m[1].toLowerCase() === 'match' ? 'matches' : 'escapes';
+    state.counters[key] = Math.max(0, state.counters[key] + n);
+    saveCounters();
+    renderCounters(key);
+  } else if (/^!dbdresetmatches\b/i.test(text)) {
+    if (!msg.mod) return;
+    state.counters = { matches: 0, escapes: 0 };
+    saveCounters();
+    renderCounters();
+    toast('Contadores reiniciados', 'info');
   } else if ((m = text.match(/^!dbdreroll\b\s*#?(\d+)?/i))) {
     if (!msg.mod) return;
     reroll(m[1] ? Number(m[1]) : null, msg.user);
@@ -455,6 +482,58 @@ function onPurchase(p) {
   const title = s.noticeTitle || 'Compra de perk';
   toast(`${perkIcon(perkId)}<div><span class="t-title">${escapeHtml(title)}</span><b>${escapeHtml(p.user)}</b> compró <b>${escapeHtml(perkName(perk))}</b><small>${p.amount ? `${p.amount} ` : ''}${CURRENCY[p.currency]}</small>${said ? `<q>${escapeHtml(said)}</q>` : ''}</div>`, 'buy', said ? 12000 : 9000);
   addToBuild({ perkId, how: p.currency, by: p.user });
+}
+
+// ---------- contadores de partidas y escapes ----------
+
+function countersKey() { return `ruleta-dbd:counters:${KEY || 'demo'}`; }
+
+function loadCounters() {
+  try { state.counters = { matches: 0, escapes: 0, ...JSON.parse(localStorage.getItem(countersKey()) || '{}') }; } catch {}
+}
+
+function saveCounters() {
+  localStorage.setItem(countersKey(), JSON.stringify(state.counters));
+  if (KEY && !DEMO) {
+    fetch(`${API_URL}/api/overlay/${encodeURIComponent(KEY)}/build`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ counters: state.counters }),
+    }).catch((e) => log('counters sync', e));
+  }
+}
+
+// Al abrir la fuente de la ruleta se toman los contadores del servidor (por si se perdió el localStorage).
+async function syncCountersFromServer() {
+  try {
+    const r = await fetch(`${API_URL}/api/overlay/${encodeURIComponent(KEY)}/build`, { cache: 'no-store' });
+    if (r.ok) applyCounters((await r.json()).counters);
+  } catch (e) { log('counters load', e); }
+}
+
+function applyCounters(c) {
+  if (!c) return;
+  const changed = ['matches', 'escapes'].find((k) => (c[k] || 0) !== state.counters[k]);
+  if (!changed) return;
+  state.counters = { matches: c.matches || 0, escapes: c.escapes || 0 };
+  localStorage.setItem(countersKey(), JSON.stringify(state.counters));
+  renderCounters(changed);
+}
+
+function renderCounters(flash) {
+  const box = $('counters');
+  if (!box) return;
+  box.hidden = !state.config.settings.showCounters;
+  const { matches, escapes } = state.counters;
+  const pct = matches ? Math.round((escapes / matches) * 100) : 0;
+  $('c-matches').textContent = matches;
+  $('c-escapes').textContent = escapes;
+  $('c-rate').textContent = matches ? `${pct}%` : '–';
+  for (const [k, id] of [['matches', 'c-matches'], ['escapes', 'c-escapes']]) {
+    const el = $(id).parentElement;
+    el.classList.remove('flash');
+    if (flash === k) { void el.offsetWidth; el.classList.add('flash'); }
+  }
 }
 
 // ---------- build ----------

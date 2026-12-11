@@ -109,6 +109,24 @@ html, body { margin: 0; background: transparent; color: var(--text); overflow: h
 .b-slot.bought .b-tag { color: var(--gold); }
 .b-slot.flash { animation: flash 1.2s ease-out 2; }
 
+/* ---------- contadores ---------- */
+#counters {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  gap: 18px;
+  padding: 10px 18px;
+  background: var(--panel);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.ctr { display: flex; flex-direction: column; align-items: center; min-width: 70px; }
+.ctr-label { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); }
+.ctr-num { font-size: 34px; font-weight: 800; line-height: 1.1; }
+.ctr.rate .ctr-num { color: var(--gold); }
+.ctr.flash { animation: flash 1.2s ease-out 2; }
+
 /* ---------- avisos ---------- */
 #toasts { position: absolute; right: 24px; top: 24px; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
 .toast {
