@@ -288,6 +288,9 @@ function onChat(msg) {
     saveCounters();
     renderCounters();
     toast('Contadores reiniciados', 'info');
+  } else if ((m = text.match(/^!dbdrerollset\b\s*#?(\d+)?/i))) {
+    if (!msg.mod) return;
+    rerollSet(m[1] ? Number(m[1]) : null, msg.user);
   } else if ((m = text.match(/^!dbdreroll\b\s*#?(\d+)?/i))) {
     if (!msg.mod) return;
     reroll(m[1] ? Number(m[1]) : null, msg.user);
@@ -319,6 +322,30 @@ function reroll(position, by) {
   }
   const blocked = new Set(others.map((b) => b.perkId));
   spin(null, role, by, { profile, blocked, replaceIndex: index, replacing: old.perkId });
+}
+
+// Reroll de un grupo entero (el tramo entre separadores; sin separador, la build entera).
+// Sin número, el grupo de la última perk que salió.
+function rerollSet(groupNo, by) {
+  if (state.spinning || state.vote) return;
+  if (!state.build.length) return toast('La build está vacía', 'warn');
+  const every = separatorEvery() || state.build.length;
+  let g;
+  if (groupNo === null) {
+    const last = state.build.reduce((best, b, i) => ((b.at || 0) >= (state.build[best].at || 0) ? i : best), 0);
+    g = Math.floor(last / every);
+  } else {
+    g = groupNo - 1;
+    if (g < 0 || g * every >= state.build.length) return toast(`No hay set ${groupNo} en la build`, 'warn');
+  }
+  const profile = currentProfile();
+  if (!profile) return toast('No hay perfiles configurados', 'warn');
+  const start = g * every;
+  const old = state.build.slice(start, start + every);
+  const role = state.data.perkById[old[0].perkId]?.role || state.role;
+  // No repite las perks del set actual ni (si no hay repetidas entre grupos) las del resto de la build.
+  const blocked = new Set((groupMode() ? old : state.build).map((b) => b.perkId));
+  spinSet(null, role, by, { profile, blocked, size: old.length, replaceStart: start, replacing: old.map((b) => b.perkId) });
 }
 
 // ---------- ruleta y votación ----------
@@ -436,16 +463,16 @@ function makeSets(pool, count, n) {
   return sets;
 }
 
-async function spinSet(profileName, roleArg, by) {
+async function spinSet(profileName, roleArg, by, opts = {}) {
   if (state.spinning || state.vote) return;
-  const profile = findProfile(profileName);
+  const profile = opts.profile || findProfile(profileName);
   if (!profile) {
     toast(profileName ? `No existe el perfil <b>${escapeHtml(profileName)}</b>` : 'No hay perfiles configurados', 'warn');
     return;
   }
   const role = roleArg || profile.role || 'survivor';
-  const n = setSize();
-  const blocked = blockedForSet(n);
+  const n = opts.size || setSize();
+  const blocked = opts.blocked || blockedForSet(n);
   let pool = profilePerks(profile, role, state.data).filter((id) => !blocked.has(id));
   if (pool.length < n) pool = profilePerks(profile, role, state.data);
   if (pool.length < n) {
@@ -462,7 +489,9 @@ async function spinSet(profileName, roleArg, by) {
   if (!box) { state.spinning = false; return; }
   box.hidden = false;
   box.classList.remove('done');
-  $('r-title').textContent = 'Ruleta de sets';
+  const isReroll = opts.replaceStart !== undefined;
+  const groupNo = isReroll ? Math.floor(opts.replaceStart / (separatorEvery() || 1)) + 1 : 0;
+  $('r-title').textContent = isReroll ? `Reroll del set ${groupNo}` : 'Ruleta de sets';
   $('r-sub').textContent = `Perfil ${profile.name} · ${ROLES[role]} · sets de ${n}`;
   $('r-hint').textContent = 'Girando…';
   $('r-timer-bar').style.transition = 'none';
@@ -502,7 +531,7 @@ async function spinSet(profileName, roleArg, by) {
   })));
 
   state.spinning = false;
-  const v = { options: sets.map((s) => s[0]), sets, votes: new Map(), profile, by };
+  const v = { options: sets.map((s) => s[0]), sets, votes: new Map(), profile, by, replaceStart: opts.replaceStart, replacing: opts.replacing, groupNo };
   if (sets.length === 1) {
     state.vote = { ...v, direct: true };
     endVote(false);
@@ -510,7 +539,7 @@ async function spinSet(profileName, roleArg, by) {
   }
   const secs = Math.max(10, Number(state.config.settings.voteSeconds) || 45);
   state.vote = { ...v, endsAt: Date.now() + secs * 1000 };
-  $('r-title').textContent = '¡Votá tu set!';
+  $('r-title').textContent = isReroll ? `¡Votá el reemplazo del set ${groupNo}!` : '¡Votá tu set!';
   $('r-hint').innerHTML = `Escribí <b>!dbdVote 1</b> a <b>!dbdVote ${sets.length}</b> en el chat`;
   const bar = $('r-timer-bar');
   bar.style.transition = 'none';
@@ -529,7 +558,20 @@ function endSetVote(v, win, max, tied, box) {
   $('r-title').textContent = v.direct ? 'Salió este set' : `Ganó el set ${win + 1}`;
   $('r-hint').textContent = v.direct ? 'Agregado a la build'
     : max ? `${max} voto${max === 1 ? '' : 's'}${tied.length > 1 ? ' (desempate al azar)' : ''}` : 'Nadie votó: elegido al azar';
-  addSetToBuild(v.sets[win], v.direct ? 'spin' : 'vote');
+  const start = v.replaceStart;
+  const same = start !== undefined && v.replacing.every((id, i) => state.build[start + i]?.perkId === id);
+  if (same) {
+    // Reroll: si el grupo sigue igual, se reemplaza entero; si la build cambió mientras tanto, se agrega como set nuevo.
+    const at = Date.now();
+    state.build.splice(start, v.replacing.length, ...v.sets[win].map((perkId, i) => ({ perkId, how: 'reroll', at: at + i })));
+    if (v.direct) $('r-hint').textContent = `Reemplaza el set ${v.groupNo}`;
+    saveBuild();
+    renderBuild(-1, start);
+    const end = start + v.sets[win].length;
+    [...document.querySelectorAll('#build-slots .b-slot')].forEach((el, i) => { if (i >= end) el.classList.remove('flash'); });
+  } else {
+    addSetToBuild(v.sets[win], v.direct ? 'spin' : 'vote');
+  }
   setTimeout(() => { if (!state.vote && !state.spinning) box.hidden = true; }, 9000);
 }
 
@@ -835,6 +877,6 @@ $('tester').addEventListener('submit', (e) => {
 });
 
 // Para pruebas automáticas.
-window.__ruleta = { state, onChat, onPurchase, endVote, reroll, spinSet };
+window.__ruleta = { state, onChat, onPurchase, endVote, reroll, spinSet, rerollSet };
 
 main().catch((e) => { console.error(e); status(`Error: ${e.message}`, true); });

@@ -144,6 +144,7 @@ export const COMMANDS = {
   vote: '!dbdvote',
   buy: '!dbdbuy',
   reroll: '!dbdreroll',
+  rerollSet: '!dbdrerollset',
   reset: '!dbdreset',
   cancel: '!dbdcancel',
   addMatch: '!dbdaddmatch',

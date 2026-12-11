@@ -200,6 +200,7 @@ const ALIAS_LABELS = [
   ['vote', '!dbdVote', 'ej. !dvote, !v'],
   ['buy', '!dbdBuy', 'ej. !comprar'],
   ['reroll', '!dbdReroll', 'ej. !rr'],
+  ['rerollSet', '!dbdRerollSet', 'ej. !rrset'],
   ['reset', '!dbdReset', ''],
   ['cancel', '!dbdCancel', ''],
   ['addMatch', '!dbdAddMatch', 'ej. !partida'],
