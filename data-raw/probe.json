@@ -1,6 +1,6 @@
 {
  "statusCount": {
-  "200": 18
+  "200": 8
  },
  "probe": [
   {
@@ -59,24 +59,6 @@
    "image": "/Game/UI/UMGAssets/Icons/Perks/Sushi/T_UI_iconsPerks_LendaHand"
   },
   {
-   "search": "Fruits of Your Labor",
-   "results": [
-    "File:T UI iconsPerks FruitsOfYourLabor.png"
-   ]
-  },
-  {
-   "search": "Salvation's Cry",
-   "results": [
-    "File:T UI iconsPerks SalvationsCry.png"
-   ]
-  },
-  {
-   "search": "Boon: Steadfast",
-   "results": [
-    "File:T UI iconsPerks BoonSteadfast.png"
-   ]
-  },
-  {
    "search": "Valkyrie's Rage",
    "results": []
   },
@@ -84,22 +66,6 @@
    "missing": "perk",
    "id": "S55P01",
    "image": "/Game/UI/UMGAssets/Icons/Perks/Waffle/T_UI_iconsPerks_ValkyriesRage"
-  },
-  {
-   "search": "Shared Trauma",
-   "results": [
-    "File:T UI iconsPerks SharedTrauma.png"
-   ]
-  },
-  {
-   "search": "Best Gift Ever",
-   "results": [
-    "File:T UI iconsPerks BestGiftEver.png",
-    "File:T UI iconsPerks BestGiftEver Map.png",
-    "File:T UI iconsPerks BestGiftEver Toolbox.png",
-    "File:T UI iconsPerks BestGiftEver Vial.png",
-    "File:T UI iconsPerks BestGiftEver Flashlight.png"
-   ]
   }
  ]
 }
